@@ -2,10 +2,8 @@
 
 @section('title', 'Tambah Unit Usaha')
 
-{{-- ===================== LEAFLET CSS ===================== --}}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-{{-- ===================== FIX LEAFLET Z-INDEX ===================== --}}
 <style>
     .leaflet-pane,
     .leaflet-top,
@@ -22,13 +20,12 @@
     <main class="pt-[72px] pl-64 min-h-screen bg-[#F9FAFB]">
         <div class="p-10 space-y-10 max-w-4xl">
 
-            <h1 class="text-4xl font-extrabold text-[#14B8A6] font-manrope">
+            <h1 class="text-4xl font-extrabold text-[#14B8A6]">
                 Tambah Unit Usaha
             </h1>
 
             <section class="bg-white rounded-2xl shadow-md p-8">
 
-                {{-- ================= ALERT BACKEND ================= --}}
                 @if (session('success'))
                     <div class="mb-6 bg-green-100 border border-green-300 text-green-800 px-4 py-3 rounded-lg">
                         {{ session('success') }}
@@ -41,7 +38,6 @@
                     </div>
                 @endif
 
-                {{-- ================= ALERT FRONTEND ================= --}}
                 <div id="clientError" class="hidden mb-6 bg-red-100 border border-red-300 text-red-800 px-4 py-3 rounded-lg">
                     Mohon lengkapi semua field wajib sebelum menyimpan data.
                 </div>
@@ -51,67 +47,67 @@
                     @csrf
 
                     {{-- NAMA --}}
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">Nama Layanan Laundry</label>
-                        <input type="text" name="nama_laundry" class="required w-full px-4 py-3 rounded-lg border"
-                            placeholder="Contoh: Laundry Bersih Sejahtera">
-                    </div>
+                    <input type="text" name="nama_laundry" value="{{ old('nama_laundry') }}"
+                        class="required w-full px-4 py-3 rounded-lg border" placeholder="Nama Laundry">
 
                     {{-- FOTO --}}
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">Foto Laundry</label>
-                        <input type="file" name="foto_laundry" class="required block w-full border rounded-lg px-4 py-3">
-                    </div>
+                    <input type="file" name="foto_laundry" class="required block w-full border rounded-lg px-4 py-3">
 
                     {{-- ALAMAT --}}
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">Nama Jalan</label>
-                        <input type="text" name="nama_jalan" class="required w-full px-4 py-3 rounded-lg border"
-                            placeholder="Contoh: Jl. Merdeka No. 21">
-                    </div>
+                    <input type="text" name="nama_jalan" value="{{ old('nama_jalan') }}"
+                        class="required w-full px-4 py-3 rounded-lg border" placeholder="Nama Jalan">
 
                     {{-- MAP --}}
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">Pilih Lokasi Laundry</label>
-                        <div class="w-full h-[350px] rounded-xl overflow-hidden shadow-md">
-                            <div id="addMap" class="w-full h-full"></div>
-                        </div>
+                    <div class="w-full h-[350px] rounded-xl overflow-hidden shadow-md">
+                        <div id="addMap" class="w-full h-full"></div>
                     </div>
 
                     <input type="hidden" name="latitude" id="latitude" class="required">
                     <input type="hidden" name="longitude" id="longitude" class="required">
 
                     {{-- HARGA --}}
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">Harga (Rp)</label>
-                        <input type="number" name="harga" class="required w-full px-4 py-3 rounded-lg border"
-                            placeholder="8000">
-                    </div>
+                    <input type="number" name="harga" value="{{ old('harga') }}"
+                        class="required w-full px-4 py-3 rounded-lg border" placeholder="Harga">
 
-                    {{-- JENIS --}}
+                    {{-- JENIS LAYANAN --}}
+                    @php
+                        $selectedLayanan = old('jenis_layanan', []);
+                        if (!is_array($selectedLayanan)) {
+                            $selectedLayanan = [];
+                        }
+                    @endphp
+
                     <div>
-                        <label class="block text-sm font-semibold mb-2">Jenis Layanan</label>
-                        <select name="jenis_layanan" class="required w-full px-4 py-3 rounded-lg border">
-                            <option value="">-- Pilih --</option>
-                            <option value="Kiloan">Kiloan</option>
-                            <option value="Satuan">Satuan</option>
-                            <option value="Express Komplit">Express Komplit</option>
-                            <option value="Express Hanya Cuci">Express Hanya Cuci</option>
-                            <option value="Cuci Saja">Cuci Saja</option>
-                            <option value="Cuci Setrika">Cuci Setrika</option>
-                        </select>
+                        <label class="block text-sm font-semibold mb-2">
+                            Jenis Layanan (boleh lebih dari satu)
+                        </label>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            @foreach (['Cuci Basah', 'Cuci Kering', 'Cuci Setrika', 'Setrika Saja', 'Dry Cleaning', 'Laundry Express'] as $layanan)
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="jenis_layanan[]" value="{{ $layanan }}"
+                                        class="jenis-layanan-checkbox"
+                                        {{ in_array($layanan, $selectedLayanan ?? []) ? 'checked' : '' }}>
+                                    <span>{{ $layanan }}</span>
+                                </label>
+                            @endforeach
+                        </div>
                     </div>
 
                     {{-- JAM --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <input type="time" name="weekday_open" class="required px-4 py-3 border rounded-lg">
-                        <input type="time" name="weekday_close" class="required px-4 py-3 border rounded-lg">
-                        <input type="time" name="weekend_open" class="required px-4 py-3 border rounded-lg">
-                        <input type="time" name="weekend_close" class="required px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekday_open" value="{{ old('weekday_open') }}"
+                            class="required px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekday_close" value="{{ old('weekday_close') }}"
+                            class="required px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekend_open" value="{{ old('weekend_open') }}"
+                            class="required px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekend_close" value="{{ old('weekend_close') }}"
+                            class="required px-4 py-3 border rounded-lg">
                     </div>
 
                     {{-- KETERANGAN --}}
-                    <textarea name="keterangan" class="w-full px-4 py-3 border rounded-lg" placeholder="Keterangan tambahan"></textarea>
+                    <textarea name="keterangan" class="w-full px-4 py-3 border rounded-lg" placeholder="Keterangan tambahan">{{ old('keterangan') }}</textarea>
 
                     {{-- ACTION --}}
                     <div class="pt-6 flex justify-between">
@@ -119,7 +115,7 @@
                             Batal
                         </a>
 
-                        <button type="submit" class="px-6 py-3 bg-[#14B8A6] text-white rounded-lg hover:bg-[#0F766E]">
+                        <button type="submit" class="px-6 py-3 bg-[#14B8A6] text-white rounded-lg">
                             Simpan Unit
                         </button>
                     </div>
@@ -130,13 +126,11 @@
     </main>
 @endsection
 
-{{-- ===================== LEAFLET JS ===================== --}}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
-        // ================= MAP =================
         let lat = -5.1195369;
         let lng = 119.5033523;
 
@@ -159,17 +153,17 @@
             document.getElementById('longitude').value = lng;
         }
 
-        // ================= VALIDASI FRONTEND =================
+        // VALIDASI
         document.getElementById('unitForm').addEventListener('submit', function(e) {
             let valid = true;
-            document.querySelectorAll('.required').forEach(field => {
-                if (!field.value) {
-                    field.classList.add('border-red-500');
-                    valid = false;
-                } else {
-                    field.classList.remove('border-red-500');
-                }
+
+            document.querySelectorAll('.required').forEach(f => {
+                if (!f.value) valid = false;
             });
+
+            if (document.querySelectorAll('.jenis-layanan-checkbox:checked').length === 0) {
+                valid = false;
+            }
 
             if (!valid) {
                 e.preventDefault();
@@ -180,6 +174,5 @@
                 });
             }
         });
-
     });
 </script>

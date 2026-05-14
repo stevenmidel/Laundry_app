@@ -79,11 +79,13 @@
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">Jenis
-                                    Layanan</span>
+                                <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                    Jenis Layanan
+                                </span>
+
                                 <div
                                     class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 font-medium">
-                                    {{ ucfirst($unit->jenis_layanan) }}
+                                    {{ count($unit->jenis_layanan) ? implode(', ', $unit->jenis_layanan) : '-' }}
                                 </div>
                             </div>
                         </div>

@@ -66,7 +66,7 @@
 
                             <div>
                                 <p class="font-semibold">Jenis Layanan</p>
-                                <p>{{ $unit->jenis_layanan }}</p>
+                                <p>{{ implode(', ', $unit->jenis_layanan) }}</p>
                             </div>
 
                             <div>

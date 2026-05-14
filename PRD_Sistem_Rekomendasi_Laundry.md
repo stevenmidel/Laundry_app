@@ -193,3 +193,9 @@ Response JSON
 Frontend update:
 - Marker map
 - Card rekomendasi
+
+Update 11 Mei 2026
+Perubahan Pada Jenis Layanan :
+1. Rubah Struktur Tabel unit_Usahas
+2. install : composer require doctrine/dbal
+3. Kosongkan Tabel 

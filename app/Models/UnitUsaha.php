@@ -26,7 +26,25 @@ class UnitUsaha extends Model
         'admin_id'
     ];
 
+    // Mutator: pastikan yang disimpan ke DB selalu string
+    public function setJenisLayananAttribute($value)
+    {
+        if (is_array($value)) {
+            $this->attributes['jenis_layanan'] = implode(', ', $value);
+        } else {
+            $this->attributes['jenis_layanan'] = $value;
+        }
+    }
+
+    // ✅ Accessor: konversi "Cuci Basah,Setrika Saja" → ["Cuci Basah", "Setrika Saja"]
+    // Cast 'array' DIHAPUS karena konflik — format DB adalah string koma, bukan JSON
+    public function getJenisLayananAttribute($value)
+    {
+        return array_map('trim', explode(',', $value));
+    }
+
     protected $casts = [
+        // 'jenis_layanan' => 'array',  ← DIHAPUS, konflik dengan accessor di atas
         'rating' => 'float',
     ];
 
@@ -40,7 +58,7 @@ class UnitUsaha extends Model
         return $this->hasMany(Ulasan::class);
     }
 
-    public function getJamOperasionalAttribute()
+    public function getJamOperasionalAttribute(): string
     {
         return
             "Senin–Jumat: {$this->weekday_open} – {$this->weekday_close}\n" .

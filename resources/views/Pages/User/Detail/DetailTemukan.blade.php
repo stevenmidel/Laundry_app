@@ -24,98 +24,7 @@
         input[type=range] {
             accent-color: #14B8A6;
         }
-    </style>
 
-    <section class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-16 pt-[72px]">
-
-        {{-- HEADER --}}
-        <div class="mb-10">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#14B8A6]">
-                Temukan Layanan Laundry Terdekat
-            </h1>
-            <p class="text-gray-500 mt-2 max-w-2xl">
-                Sesuaikan filter pencarian dan temukan laundry terbaik di sekitar Anda
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
-
-            {{-- ================= FILTER ================= --}}
-            <aside class="lg:col-span-3 bg-white rounded-2xl shadow-lg p-6 space-y-6 lg:sticky lg:top-28 h-fit">
-
-                <h2 class="text-lg font-semibold">🔍 Filter Pencarian</h2>
-
-                {{-- Radius --}}
-                <div>
-                    <label class="flex justify-between text-sm font-semibold mb-2">
-                        <span>Radius</span>
-                        <span class="text-[#14B8A6]"><span id="radiusValue">5</span> km</span>
-                    </label>
-                    <input id="radiusRange" type="range" min="1" max="15" value="5" class="w-full">
-                </div>
-
-                {{-- Rating --}}
-                <div>
-                    <label class="flex justify-between text-sm font-semibold mb-2">
-                        <span>Rating</span>
-                        <span class="text-[#F97316]">⭐ <span id="ratingValue">4.0</span></span>
-                    </label>
-                    <input id="ratingRange" type="range" min="1" max="5" step="0.5" value="4"
-                        class="w-full">
-                </div>
-
-                {{-- Harga --}}
-                <div>
-                    <label class="text-sm font-semibold mb-2 block">Rentang Harga</label>
-                    <div class="flex gap-2">
-                        <input id="minHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Min">
-                        <input id="maxHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Max">
-                    </div>
-                </div>
-
-                {{-- Jenis --}}
-                <div>
-                    <label class="text-sm font-semibold mb-2 block">Jenis Layanan</label>
-                    <select id="jenisLayanan" class="w-full border rounded-lg px-4 py-3">
-                        <option value="Kiloan">Kiloan</option>
-                        <option value="Satuan">Satuan</option>
-                        <option value="Express Komplit">Express Komplit</option>
-                        <option value="Express Cuci">Express Hanya Cuci</option>
-                        <option value="Cuci Saja">Cuci Saja</option>
-                        <option value="Cuci Setrika">Cuci Setrika</option>
-                    </select>
-                </div>
-
-                <button id="btnFilter"
-                    class="w-full bg-[#14B8A6] text-white py-3 rounded-xl font-semibold hover:bg-[#0D9488]">
-                    Terapkan Filter
-                </button>
-
-            </aside>
-
-            {{-- ================= KONTEN KANAN ================= --}}
-            <div class="lg:col-span-9 space-y-10">
-
-                {{-- MAP --}}
-                <div class="bg-white rounded-2xl shadow-lg p-5">
-                    <h2 class="font-semibold mb-4">Peta Laundry</h2>
-                    <div class="relative overflow-hidden rounded-xl">
-                        <div id="mainMap"></div>
-                    </div>
-                </div>
-
-                {{-- HASIL REKOMENDASI --}}
-                <div id="recommendationResult" class="bg-white rounded-2xl shadow-lg p-10 text-center text-gray-400 italic">
-                    Silakan gunakan filter untuk mendapatkan rekomendasi laundry
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <style>
         .leaflet-container {
             z-index: 1 !important;
         }
@@ -172,6 +81,120 @@
             background: #f4f4f4;
         }
     </style>
+
+    <section class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-16 pt-[72px]">
+
+        {{-- HEADER --}}
+        <div class="mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#14B8A6]">
+                Temukan Layanan Laundry Terdekat
+            </h1>
+            <p class="text-gray-500 mt-2 max-w-2xl">
+                Sesuaikan filter pencarian dan temukan laundry terbaik di sekitar Anda
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+            {{-- ================= FILTER ================= --}}
+            <aside class="lg:col-span-3 bg-white rounded-2xl shadow-lg p-6 space-y-6 lg:sticky lg:top-28 h-fit">
+
+                <h2 class="text-lg font-semibold">🔍 Filter Pencarian</h2>
+
+                {{-- Radius --}}
+                <div>
+                    <label class="flex justify-between text-sm font-semibold mb-2">
+                        <span>Radius</span>
+                        <span class="text-[#14B8A6]"><span id="radiusValue">5</span> km</span>
+                    </label>
+                    <input id="radiusRange" type="range" min="1" max="15" value="5" class="w-full">
+                </div>
+
+                {{-- Rating --}}
+                <div>
+                    <label class="flex justify-between text-sm font-semibold mb-2">
+                        <span>Rating</span>
+                        <span class="text-[#F97316]">⭐ <span id="ratingValue">4.0</span></span>
+                    </label>
+                    <input id="ratingRange" type="range" min="1" max="5" step="0.5" value="4"
+                        class="w-full">
+                </div>
+
+                {{-- Harga --}}
+                <div>
+                    <label class="text-sm font-semibold mb-2 block">Rentang Harga</label>
+                    <div class="flex gap-2">
+                        <input id="minHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Min">
+                        <input id="maxHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Max">
+                    </div>
+                </div>
+
+                {{-- Jenis --}}
+                <div>
+                    <label class="text-sm font-semibold mb-2 block">Jenis Layanan</label>
+                    <div class="space-y-2">
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Cuci Basah">
+                            Cuci Basah
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Cuci Kering">
+                            Cuci Kering
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Cuci Setrika">
+                            Cuci Setrika
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Setrika Saja">
+                            Setrika Saja
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Dry Cleaning">
+                            Dry Cleaning
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="jenis[]" value="Laundry Express">
+                            Laundry Express
+                        </label>
+
+                    </div>
+                </div>
+
+                <button id="btnFilter"
+                    class="w-full bg-[#14B8A6] text-white py-3 rounded-xl font-semibold hover:bg-[#0D9488] transition">
+                    Terapkan Filter
+                </button>
+
+            </aside>
+
+            {{-- ================= KONTEN KANAN ================= --}}
+            <div class="lg:col-span-9 space-y-10">
+
+                {{-- MAP UTAMA --}}
+                <div class="bg-white rounded-2xl shadow-lg p-5">
+                    <h2 class="font-semibold mb-4">Peta Laundry</h2>
+                    <div class="relative overflow-hidden rounded-xl">
+                        <div id="mainMap"></div>
+                    </div>
+                </div>
+
+                {{-- HASIL REKOMENDASI --}}
+                <div id="recommendationResult" class="bg-white rounded-2xl shadow-lg p-10 text-center text-gray-400 italic">
+                    Silakan gunakan filter untuk mendapatkan rekomendasi laundry
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -256,22 +279,20 @@
             function buatIcon(bg, emoji) {
                 return L.divIcon({
                     html: `
-                <div style="
-                    background:${bg};
-                    color:#fff;
-                    border-radius:50%;
-                    width:32px;
-                    height:32px;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    font-size:15px;
-                    border:2px solid #fff;
-                    box-shadow:0 2px 6px rgba(0,0,0,.4);
-                ">
-                ${emoji}
-                </div>
-            `,
+                        <div style="
+                            background:${bg};
+                            color:#fff;
+                            border-radius:50%;
+                            width:32px;
+                            height:32px;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            font-size:15px;
+                            border:2px solid #fff;
+                            box-shadow:0 2px 6px rgba(0,0,0,.4);
+                        ">${emoji}</div>
+                    `,
                     className: '',
                     iconSize: [32, 32],
                     iconAnchor: [16, 16]
@@ -292,12 +313,9 @@
             }
 
             /* ============================================================
-             * 8. MINI MAP
-             *    - ADA RUTE (visual)
-             *    - TANPA jarak
+             * 8. MINI MAP (dengan rute OSRM)
              * ============================================================ */
             function initMiniMap(uid, laundryLat, laundryLng, nameLaundry) {
-
                 const userPoint = L.latLng(userLat, userLng);
                 const laundryPoint = L.latLng(laundryLat, laundryLng);
 
@@ -310,21 +328,19 @@
                     attribution: '© OpenStreetMap'
                 }).addTo(map);
 
-                // Marker user
                 L.marker(userPoint, {
                         icon: buatIcon('#14B8A6', '📍')
                     })
                     .addTo(map)
                     .bindPopup('Lokasi Anda');
 
-                // Marker laundry
                 L.marker(laundryPoint, {
                         icon: buatIcon('#F97316', '👕')
                     })
                     .addTo(map)
                     .bindPopup(nameLaundry);
 
-                // RUTE OSRM (visual saja, TANPA jarak)
+                // Rute OSRM (visual saja, tanpa jarak)
                 fetch(
                         `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${laundryLng},${laundryLat}?overview=full&geometries=geojson`
                     )
@@ -335,24 +351,21 @@
                             color: '#14B8A6',
                             weight: 4
                         }).addTo(map);
-
                         map.fitBounds(line.getBounds(), {
                             padding: [30, 30]
                         });
                     })
                     .catch(() => {
-                        // fallback garis lurus
+                        // Fallback garis lurus
                         const line = L.polyline([userPoint, laundryPoint], {
                             color: '#F97316',
                             dashArray: '6,6'
                         }).addTo(map);
-
                         map.fitBounds(line.getBounds(), {
                             padding: [30, 30]
                         });
                     });
 
-                // Fullscreen
                 document.getElementById('btnfs-' + uid)
                     .addEventListener('click', () => toggleFullscreen(uid, map));
 
@@ -364,7 +377,17 @@
              * ============================================================ */
             document.getElementById('btnFilter').addEventListener('click', () => {
 
-                if (!userLat || !userLng) return alert('Lokasi belum tersedia');
+                if (!userLat || !userLng) {
+                    return alert('Lokasi belum tersedia');
+                }
+
+                const jenis = [...document.querySelectorAll('input[name="jenis[]"]:checked')]
+                    .map(el => el.value);
+
+                if (jenis.length === 0) {
+                    alert('Silakan pilih minimal 1 jenis layanan');
+                    return;
+                }
 
                 const resultContainer = document.getElementById('recommendationResult');
                 resultContainer.innerHTML = '🔄 Mencari rekomendasi...';
@@ -380,98 +403,100 @@
                             longitude: userLng,
                             radius: radiusRange.value,
                             rating: ratingRange.value,
-                            harga_min: document.getElementById('minHarga').value,
-                            harga_max: document.getElementById('maxHarga').value,
-                            jenis: document.getElementById('jenisLayanan').value
+                            harga_min: document.getElementById('minHarga').value || null,
+                            harga_max: document.getElementById('maxHarga').value || null,
+                            jenis: jenis
                         })
                     })
                     .then(r => r.json())
                     .then(data => {
 
+                        if (!data.length) {
+                            resultContainer.innerHTML =
+                                '<p class="text-center text-gray-400 italic py-10">Tidak ada laundry yang sesuai dengan filter Anda.</p>';
+                            return;
+                        }
+
+                        // ---- BUILD HTML ----
                         let html = '<div class="space-y-6">';
 
                         data.forEach((item, idx) => {
-
                             const uid = 'r' + idx;
                             const gmaps =
                                 `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${item.latitude},${item.longitude}`;
 
+                            const bintangPenuh = '★'.repeat(Math.round(item.rating));
+                            const bintangKosong = '☆'.repeat(5 - Math.round(item.rating));
+                            const badgeJenis = item.jenis_layanan
+                                .map(j =>
+                                    `<span class="px-3 py-1 text-xs bg-[#14B8A6]/10 text-[#14B8A6] rounded-full">${j}</span>`
+                                )
+                                .join('');
+
                             html += `
-<div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                            <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
 
-    <!-- HEADER CARD -->
-    <div class="px-6 pt-5 pb-4 border-b flex justify-between items-start">
+                                <!-- HEADER CARD -->
+                                <div class="px-6 pt-5 pb-4 border-b flex justify-between items-start">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-[#14B8A6] leading-tight">
+                                            ${idx + 1}. ${item.nama_laundry}
+                                        </h3>
+                                        <div class="flex items-center gap-1 mt-1">
+                                            <span class="text-[#14B8A6] text-sm">${bintangPenuh}${bintangKosong}</span>
+                                            <span class="text-gray-500 text-xs">(${parseFloat(item.rating).toFixed(1)})</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold bg-[#14B8A6]/10 text-[#14B8A6] px-3 py-1 rounded-full whitespace-nowrap">
+                                        📍 ${item.jarak.toFixed(1)} km
+                                    </span>
+                                </div>
 
-        <!-- KIRI -->
-        <div>
-            <h3 class="text-lg font-bold text-[#14B8A6] leading-tight">
-                ${idx + 1}. ${item.nama_laundry}
-            </h3>
+                                <!-- BODY -->
+                                <div class="grid md:grid-cols-2">
 
-            <!-- RATING -->
-            <div class="flex items-center gap-1 mt-1">
-                <span class="text-[#14B8A6] text-sm">
-                    ${'★'.repeat(Math.round(item.rating))}
-                    ${'☆'.repeat(5 - Math.round(item.rating))}
-                </span>
-                <span class="text-gray-500 text-xs">
-                    (${parseFloat(item.rating).toFixed(1)})
-                </span>
-            </div>
-        </div>
+                                    <!-- MINI MAP -->
+                                    <div id="mapwrap-${uid}" class="map-wrapper relative" style="height:240px">
+                                        <div id="rmap-${uid}" style="height:100%;width:100%;"></div>
+                                        <button id="btnfs-${uid}" class="btn-fullscreen">⛶</button>
+                                    </div>
 
-        <!-- JARAK -->
-        <span class="text-xs font-semibold
-                     bg-[#14B8A6]/10
-                     text-[#14B8A6]
-                     px-3 py-1 rounded-full whitespace-nowrap">
-            📍 ${item.jarak.toFixed(1)} km
-        </span>
-    </div>
+                                    <!-- INFO -->
+                                    <div class="p-6 space-y-3 text-sm text-gray-500">
+                                        <div>📍 ${item.alamat}</div>
+                                        <div>💰 Rp ${Number(item.harga).toLocaleString('id-ID')}</div>
+                                        <div class="flex flex-wrap gap-2">${badgeJenis}</div>
+                                        <a href="${gmaps}" target="_blank"
+                                            class="inline-block mt-3 bg-[#14B8A6] text-white px-5 py-2 rounded-xl font-semibold hover:bg-[#0D9488] transition">
+                                            🗺 Buka di Google Maps
+                                        </a>
+                                    </div>
 
-    <!-- BODY -->
-    <div class="grid md:grid-cols-2">
-
-        <!-- MAP -->
-        <div id="mapwrap-${uid}" style="height:240px" class="relative">
-            <div id="rmap-${uid}" style="height:100%"></div>
-            <button id="btnfs-${uid}"
-                class="btn-fullscreen bg-[#14B8A6] hover:bg-[#0D9488] text-white">
-                ⛶
-            </button>
-        </div>
-
-        <!-- INFO -->
-        <div class="p-6 space-y-3 text-sm text-gray-500">
-            <div>📍 ${item.alamat}</div>
-            <div>💰 Rp ${Number(item.harga).toLocaleString('id-ID')}</div>
-            <div>🧺 ${item.jenis_layanan}</div>
-
-            <!-- BUTTON -->
-            <a href="${gmaps}" target="_blank"
-               class="inline-block mt-3
-                      bg-[#14B8A6] text-white
-                      px-5 py-2 rounded-xl
-                      font-semibold
-                      hover:bg-[#0D9488]
-                      transition">
-                🗺 Buka di Google Maps
-            </a>
-        </div>
-    </div>
-</div>`;
+                                </div>
+                            </div>
+                        `;
                         });
 
                         html += '</div>';
                         resultContainer.innerHTML = html;
 
-                        data.forEach((item, idx) => {
-                            initMiniMap('r' + idx, item.latitude, item.longitude, item
-                                .nama_laundry);
+                        // ---- INIT MINI MAPS setelah DOM tersedia ----
+                        // BUG FIX: requestAnimationFrame memastikan elemen sudah dirender
+                        // sebelum Leaflet mencoba mengambil dimensi container-nya
+                        requestAnimationFrame(() => {
+                            data.forEach((item, idx) => {
+                                initMiniMap('r' + idx, item.latitude, item.longitude,
+                                    item.nama_laundry);
+                            });
                         });
+                    })
+                    .catch(() => {
+                        resultContainer.innerHTML =
+                            '<p class="text-center text-red-400 italic py-10">Terjadi kesalahan saat mengambil data. Silakan coba lagi.</p>';
                     });
             });
-        });
+
+        }); // end DOMContentLoaded
     </script>
 
 @endsection
