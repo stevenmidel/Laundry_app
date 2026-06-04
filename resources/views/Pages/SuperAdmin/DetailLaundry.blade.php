@@ -134,25 +134,21 @@
                     {{-- ---- RATING ---- --}}
                     <div>
                         <h2 class="text-lg font-bold text-gray-800">Rating Laundry</h2>
-                        <p class="text-xs text-gray-400 italic mt-0.5 mb-4">Berikan rating untuk unit ini</p>
+                        <p class="text-xs text-gray-400 italic mt-0.5 mb-4">
+                            Berikan rating untuk unit ini (1.0 – 5.0)
+                        </p>
 
                         <form method="POST" action="{{ route('superadmin.laundry.rating', $unit->id) }}"
                             class="flex gap-3 items-start">
                             @csrf
 
                             <div class="flex-1 flex flex-col gap-1">
-                                <select name="rating"
+                                <input type="number" name="rating" step="0.1" min="1" max="5"
+                                    value="{{ old('rating', $unit->rating) }}" placeholder="Contoh: 4.8" required
                                     class="w-full px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-700
-                                           focus:outline-none focus:ring-2 focus:ring-[#14B8A6] focus:border-transparent transition text-sm"
-                                    required>
-                                    <option value="">-- Pilih Rating --</option>
-                                    @foreach ([5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1] as $value)
-                                        <option value="{{ $value }}"
-                                            {{ (float) $unit->rating === (float) $value ? 'selected' : '' }}>
-                                            {{ $value }} ⭐
-                                        </option>
-                                    @endforeach
-                                </select>
+                       focus:outline-none focus:ring-2 focus:ring-[#14B8A6] focus:border-transparent
+                       transition text-sm">
+
                                 @error('rating')
                                     <p class="text-red-500 text-xs">{{ $message }}</p>
                                 @enderror
@@ -160,13 +156,11 @@
 
                             <button type="submit"
                                 class="px-5 py-2.5 rounded-lg bg-[#14B8A6] text-white font-semibold
-                                       hover:bg-[#0F766E] transition text-sm whitespace-nowrap shadow-sm">
+                   hover:bg-[#0F766E] transition text-sm whitespace-nowrap shadow-sm">
                                 Simpan Rating
                             </button>
                         </form>
                     </div>
-
-                    <hr class="border-gray-100">
 
                     {{-- ---- ULASAN ---- --}}
                     <div class="flex flex-col gap-4 flex-1">

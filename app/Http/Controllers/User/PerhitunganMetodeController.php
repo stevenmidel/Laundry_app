@@ -82,7 +82,7 @@ class PerhitunganMetodeController extends Controller
                     continue;
                 }
 
-                // ================= FILTER RATING (OPSIONAL) =================
+                // ================= FILTER RATING =================
                 if (
                     !is_null($validated['rating']) &&
                     ($unit->rating ?? 0) < $validated['rating']
@@ -128,6 +128,7 @@ class PerhitunganMetodeController extends Controller
             $ranking = $this->sawService->calculate($processed);
 
             // ================= RETURN TOP 5 =================
+            // Batasan Rekomendasi
             return response()->json(
                 collect($ranking)->values()->take(5)
             );

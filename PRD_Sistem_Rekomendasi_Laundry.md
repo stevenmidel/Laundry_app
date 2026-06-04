@@ -199,3 +199,32 @@ Perubahan Pada Jenis Layanan :
 1. Rubah Struktur Tabel unit_Usahas
 2. install : composer require doctrine/dbal
 3. Kosongkan Tabel 
+
+
+| Kriteria | Jenis   | Bobot | Alasan                     |
+| -------- | ------- | ----- | -------------------------- |
+| Rating   | Benefit | 0.4   | Mewakili kualitas layanan  |
+| Harga    | Cost    | 0.3   | Semakin murah semakin baik |
+| Jarak    | Cost    | 0.3   | Kedekatan lokasi user      |
+
+
+| Kriteria | Peran   | Bobot |
+| -------- | ------- | ----- |
+| Rating   | Benefit | 0.4   |
+| Harga    | Cost    | 0.3   |
+| Jarak    | Cost    | 0.3   |
+
+
+Alur /Flow system:
+
+unit_usahas + ulasan
+        ↓
+SentimentService (kamus_sentimen.php)
+        ↓
+Skor Sentimen
+        ↓
+HaversineService (jarak)
+        ↓
+SAWService (normalisasi + bobot)
+        ↓
+Top 5 Rekomendasi Laundry
