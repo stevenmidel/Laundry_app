@@ -124,8 +124,10 @@
                 <div>
                     <label class="text-sm font-semibold mb-2 block">Rentang Harga</label>
                     <div class="flex gap-2">
-                        <input id="minHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Min">
-                        <input id="maxHarga" class="w-full border rounded-lg px-3 py-2" placeholder="Max">
+                        <input id="minHarga" type="number" max="30000" min="0"
+                            class="w-full border rounded-lg px-3 py-2" placeholder="Min">
+                        <input id="maxHarga" type="number" max="30000" min="0"
+                            class="w-full border rounded-lg px-3 py-2" placeholder="Max">
                     </div>
                 </div>
 
@@ -371,6 +373,19 @@
 
                 setTimeout(() => map.invalidateSize(), 400);
             }
+
+            // Rentang Harga
+            const minHarga = document.getElementById('minHarga');
+            const maxHarga = document.getElementById('maxHarga');
+
+            function batasiHarga(input) {
+                if (input.value > 30000) {
+                    input.value = 30000;
+                }
+            }
+
+            minHarga.addEventListener('input', () => batasiHarga(minHarga));
+            maxHarga.addEventListener('input', () => batasiHarga(maxHarga));
 
             /* ============================================================
              * 9. SUBMIT FILTER & RENDER REKOMENDASI
