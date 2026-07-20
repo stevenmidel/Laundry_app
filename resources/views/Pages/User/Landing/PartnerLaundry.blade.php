@@ -1,86 +1,169 @@
-<section class="bg-white py-20">
-    <div id="partner" class="max-w-7xl mx-auto px-6" x-data="{ open: false }">
+{{-- ===================================================== --}}
+{{-- Partner Laundry --}}
+{{-- ===================================================== --}}
+<section class="bg-gray-50 py-20">
 
-        <h2 class="text-3xl lg:text-4xl font-extrabold text-[#14B8A6] mb-12 text-center font-manrope">
-            Laundry yang Telah Bergabung
-        </h2>
+    <div class="max-w-7xl mx-auto px-6">
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        {{-- Header --}}
+        <div class="text-center mb-14">
 
-            @forelse ($laundries as $laundry)
-                {{-- 4 pertama tampil langsung --}}
-                <template x-if="{{ $loop->index }} < 4">
-                    <a href="{{ route('user.laundry.detail', $laundry->id) }}"
-                        class="group border border-[#E5E7EB] rounded-xl overflow-hidden hover:shadow-lg transition duration-300">
+            <span class="inline-block px-4 py-2 bg-[#14B8A6]/10 text-[#14B8A6] rounded-full text-sm font-semibold mb-4">
+
+                🤝 Partner Terpercaya
+
+            </span>
+
+            <h2 class="text-3xl lg:text-4xl font-extrabold text-[#14B8A6] font-manrope mb-5">
+                Laundry Pilihan yang Telah Bergabung
+            </h2>
+
+            <p class="max-w-3xl mx-auto text-gray-600 leading-relaxed">
+                LaundryFinder bekerja sama dengan berbagai usaha laundry terpercaya
+                untuk membantu Anda menemukan layanan terbaik berdasarkan lokasi,
+                kualitas pelayanan, dan kebutuhan Anda.
+            </p>
+
+        </div>
+
+        {{-- Preview Partner --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            @forelse ($laundries->take(3) as $laundry)
+
+                <div
+                    class="group bg-white rounded-2xl overflow-hidden border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition duration-300">
+
+                    {{-- Foto --}}
+                    <div class="overflow-hidden">
 
                         <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
-                            alt="{{ $laundry->nama_laundry }}" class="w-full h-56 object-cover">
+                            alt="{{ $laundry->nama_laundry }}"
+                            class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
 
-                        <div class="p-6">
-                            <div class="flex items-center mb-2 text-[#F97316]">
-                                @php $fullStar = floor($laundry->rating); @endphp
+                    </div>
+
+                    {{-- Isi --}}
+                    <div class="p-6">
+
+                        <div class="flex items-center justify-between mb-3">
+
+                            <div class="text-[#F97316]">
+
+                                @php
+                                    $fullStar = floor($laundry->rating);
+                                @endphp
+
                                 @for ($i = 1; $i <= 5; $i++)
                                     {{ $i <= $fullStar ? '★' : '☆' }}
                                 @endfor
+
                             </div>
 
-                            <h3 class="text-xl font-semibold text-[#14B8A6] mb-1">
-                                {{ $laundry->nama_laundry }}
-                            </h3>
+                            <span class="text-sm bg-[#14B8A6]/10 text-[#14B8A6] px-3 py-1 rounded-full">
 
-                            <p class="text-sm text-[#111827]">
-                                {{ $laundry->nama_jalan }}
-                            </p>
+                                {{ number_format($laundry->rating, 1) }}
+
+                            </span>
+
                         </div>
-                    </a>
-                </template>
 
-                {{-- Sisanya masuk dropdown --}}
-                <template x-if="{{ $loop->index }} >= 4">
-                    <div x-show="open" x-transition>
+                        <h3 class="text-2xl font-bold text-[#14B8A6] mb-2">
+                            {{ $laundry->nama_laundry }}
+                        </h3>
+
+                        <p class="text-gray-600 text-sm mb-6">
+                            {{ $laundry->nama_jalan }}
+                        </p>
+
                         <a href="{{ route('user.laundry.detail', $laundry->id) }}"
-                            class="group border border-[#E5E7EB] rounded-xl overflow-hidden hover:shadow-lg transition duration-300 block">
+                            class="inline-flex items-center font-semibold text-[#14B8A6] group-hover:text-[#F97316] transition">
 
-                            <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
-                                alt="{{ $laundry->nama_laundry }}" class="w-full h-56 object-cover">
+                            Lihat Detail
 
-                            <div class="p-6">
-                                <div class="flex items-center mb-2 text-[#F97316]">
-                                    @php $fullStar = floor($laundry->rating); @endphp
-                                    @for ($i = 1; $i <= 5; $i++)
-                                        {{ $i <= $fullStar ? '★' : '☆' }}
-                                    @endfor
-                                </div>
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5 ml-2 group-hover:translate-x-1 transition" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
 
-                                <h3 class="text-xl font-semibold text-[#14B8A6] mb-1">
-                                    {{ $laundry->nama_laundry }}
-                                </h3>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
 
-                                <p class="text-sm text-[#111827]">
-                                    {{ $laundry->nama_jalan }}
-                                </p>
-                            </div>
+                            </svg>
+
                         </a>
+
                     </div>
-                </template>
+
+                </div>
+
             @empty
-                <p class="col-span-2 text-center text-gray-500">
-                    Belum ada laundry yang terdaftar.
-                </p>
+
+                <div class="col-span-3">
+
+                    <div class="bg-white rounded-2xl py-16 text-center border">
+
+                        <h3 class="text-2xl font-bold text-gray-500">
+                            Belum Ada Partner Laundry
+                        </h3>
+
+                        <p class="text-gray-400 mt-3">
+                            Saat ini belum terdapat partner laundry yang terdaftar.
+                        </p>
+
+                    </div>
+
+                </div>
+
             @endforelse
+
         </div>
 
-        {{-- Button Dropdown --}}
-        @if ($laundries->count() > 4)
-            <div class="text-center mt-10">
-                <button @click="open = !open"
-                    class="px-6 py-3 bg-[#14B8A6] text-white font-semibold rounded-lg hover:bg-[#0d9488] transition">
+        {{-- CTA --}}
+        <div class="mt-16">
 
-                    <span x-show="!open">Lihat Laundry Lainnya</span>
-                    <span x-show="open">Sembunyikan</span>
-                </button>
+            <div class="bg-gradient-to-r from-[#14B8A6] to-[#0F766E] rounded-3xl px-8 lg:px-14 py-12 text-white">
+
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+
+                    <div>
+
+                        <h3 class="text-3xl font-bold mb-3">
+                            Jelajahi Seluruh Partner Laundry
+                        </h3>
+
+                        <p class="text-teal-100 max-w-2xl leading-relaxed">
+                            Masih banyak partner LaundryFinder lainnya yang siap
+                            melayani kebutuhan Anda. Temukan laundry terbaik
+                            berdasarkan lokasi, layanan, dan rekomendasi sistem.
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <a href="{{ route('user.partner') }}"
+                            class="inline-flex items-center px-8 py-4 bg-[#F97316] rounded-xl font-semibold text-white hover:bg-orange-600 transition shadow-lg">
+
+                            Lihat Semua Partner
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 ml-2" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+
+                            </svg>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
             </div>
-        @endif
+
+        </div>
 
     </div>
+
 </section>

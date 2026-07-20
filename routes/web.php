@@ -40,6 +40,13 @@ Route::get('/temukan-laundry', function () {
     return view('pages.user.detail.DetailTemukan');
 })->name('user.temukan');
 
+Route::get('/keunggulan', function () {
+    return view('pages.user.detail.DetailFeatures');
+})->name('user.features');
+
+Route::get('/partner-laundry', [HomeController::class, 'partner'])
+    ->name('user.partner');
+
 Route::get('/maps/laundry', [MapsAllUnitController::class, 'index'])
     ->name('user.maps.laundry');
 
