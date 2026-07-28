@@ -207,7 +207,7 @@
                 </h3>
 
                 <p class="font-semibold text-[#14B8A6]">
-                    Pengguna Aktif
+                    Total Kunjungan
                 </p>
 
             </div>
