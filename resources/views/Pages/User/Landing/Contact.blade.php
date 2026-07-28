@@ -13,9 +13,7 @@
 
                 {{-- Brand --}}
                 <div class="flex items-center space-x-4">
-                    <img src="{{asset('images/LogoLaundry.svg') }}"
-                         alt="LaundryFinder Logo"
-                         class="h-14 w-14">
+                    <img src="{{ asset('images/LogoLaundry.svg') }}" alt="LaundryFinder Logo" class="h-14 w-14">
                     <div>
                         <h3 class="text-2xl font-bold text-[#14B8A6] font-manrope">
                             LaundryFinder
@@ -44,7 +42,7 @@
                     </div>
                     <div>
                         <p class="font-semibold text-[#14B8A6]">Kontak</p>
-                        <p class="text-[#111827]">+62 812 3456 7890</p>
+                        <p class="text-[#111827]">+62 822-9698-9326</p>
                     </div>
                 </div>
 
@@ -53,18 +51,8 @@
                     <p class="font-semibold text-[#14B8A6] mb-3">Media Sosial</p>
                     <div class="flex space-x-4">
 
-                        <a href="#"
-                           class="flex items-center space-x-2 text-[#111827] hover:text-[#14B8A6] transition">
-                            🌐 <span>Website</span>
-                        </a>
-
-                        <a href="#"
-                           class="flex items-center space-x-2 text-[#111827] hover:text-[#14B8A6] transition">
-                            📸 <span>Instagram</span>
-                        </a>
-
-                        <a href="#"
-                           class="flex items-center space-x-2 text-[#111827] hover:text-[#14B8A6] transition">
+                        <a target="blank" href="https://wa.link/00mefq"
+                            class="flex items-center space-x-2 text-[#111827] hover:text-[#14B8A6] transition">
                             💬 <span>WhatsApp</span>
                         </a>
 
@@ -84,9 +72,9 @@
 
 {{-- Leaflet Map Script --}}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
-        const latitude  = -5.119536903945367;
+        const latitude = -5.119536903945367;
         const longitude = 119.50335235652605;
 
         const map = L.map('contactMap').setView([latitude, longitude], 16);

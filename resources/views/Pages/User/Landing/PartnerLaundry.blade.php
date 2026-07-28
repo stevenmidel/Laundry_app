@@ -118,6 +118,89 @@
 
         </div>
 
+        {{-- ===================================================== --}}
+        {{-- Pengunjung Aktif --}}
+        {{-- ===================================================== --}}
+        <section class="bg-white py-20">
+
+            <div class="max-w-7xl mx-auto px-6">
+
+                {{-- Header --}}
+                <div class="text-center mb-14">
+
+                    <span
+                        class="inline-block px-4 py-2 bg-[#14B8A6]/10 text-[#14B8A6] rounded-full text-sm font-semibold mb-4">
+
+                        👥 Pengunjung Aktif
+
+                    </span>
+
+                    <h2 class="text-3xl lg:text-4xl font-extrabold text-[#14B8A6] font-manrope mb-5">
+                        Pengunjung Paling Aktif LaundryFinder
+                    </h2>
+
+                    <p class="max-w-3xl mx-auto text-gray-600 leading-relaxed">
+                        Terima kasih kepada seluruh pengguna yang telah mempercayai
+                        <strong>LaundryFinder</strong> sebagai solusi untuk menemukan
+                        layanan laundry terbaik. Berikut adalah daftar pengunjung yang
+                        paling sering mengakses website kami.
+                    </p>
+
+                </div>
+
+                {{-- Daftar Pengunjung --}}
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 divide-y">
+
+                    @forelse($topVisitors as $visitor)
+                        <div class="flex items-center justify-between p-6">
+
+                            <div>
+
+                                <h3 class="font-semibold text-lg text-gray-800">
+                                    {{ $visitor->nama }}
+                                </h3>
+
+                                <p class="text-sm text-gray-500">
+                                    Berkunjung sejak
+                                    {{ $visitor->first_visit->format('d M Y') }}
+                                </p>
+
+                            </div>
+
+                            <div class="text-right">
+
+                                <div class="text-2xl font-bold text-[#14B8A6]">
+                                    {{ $visitor->visit_count }}
+                                </div>
+
+                                <div class="text-sm text-gray-500">
+                                    Jumlah Kunjungan
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    @empty
+
+                        <div class="py-16 text-center">
+
+                            <h3 class="text-2xl font-bold text-gray-500">
+                                Belum Ada Pengunjung
+                            </h3>
+
+                            <p class="text-gray-400 mt-3">
+                                Jadilah pengunjung pertama yang menggunakan LaundryFinder.
+                            </p>
+
+                        </div>
+                    @endforelse
+
+                </div>
+
+            </div>
+
+        </section>
         {{-- CTA --}}
         <div class="mt-16">
 

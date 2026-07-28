@@ -12,6 +12,9 @@ use App\Http\Controllers\User\LaundryController;
 use App\Http\Controllers\SuperAdmin\SuperAdminDashboardController;
 use App\Http\Controllers\User\MapsAllUnitController;
 use App\Http\Controllers\User\PerhitunganMetodeController;
+use App\Http\Controllers\VisitorController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -32,6 +35,9 @@ Route::get(
     fn() =>
     view('pages.user.about')
 )->name('user.about');
+
+Route::post('/visitor/register', [VisitorController::class, 'store'])
+    ->name('visitor.register');
 
 Route::get('/laundry/{unitUsaha}', [LaundryController::class, 'show'])
     ->name('user.laundry.detail');

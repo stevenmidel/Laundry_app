@@ -4,11 +4,44 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\UnitUsaha;
+use App\Models\Visitor;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Tracking Visitor
+        |--------------------------------------------------------------------------
+        */
+
+        $token = $request->cookie('visitor_token');
+
+        if ($token) {
+
+            $visitor = Visitor::where('visitor_token', $token)->first();
+
+            if ($visitor) {
+
+                // Tambah kunjungan jika sudah lewat 15 menit
+                if ($visitor->last_visit->diffInMinutes(now()) >= 15) {
+
+                    $visitor->update([
+                        'visit_count' => $visitor->visit_count + 1,
+                        'last_visit'  => now(),
+                    ]);
+                }
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Data Laundry
+        |--------------------------------------------------------------------------
+        */
+
         $laundries = UnitUsaha::select(
             'id',
             'nama_laundry',
@@ -19,7 +52,30 @@ class HomeController extends Controller
             ->orderByDesc('rating')
             ->get();
 
-        return view('pages.user.landing.index', compact('laundries'));
+        /*
+        |--------------------------------------------------------------------------
+        | Top Visitor
+        |--------------------------------------------------------------------------
+        */
+
+        $topVisitors = Visitor::orderByDesc('visit_count')
+            ->orderByDesc('last_visit')
+            ->take(10)
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return View
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+            'pages.user.landing.index',
+            compact(
+                'laundries',
+                'topVisitors'
+            )
+        );
     }
 
     public function partner()

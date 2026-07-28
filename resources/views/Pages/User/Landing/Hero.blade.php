@@ -1,4 +1,5 @@
 {{-- Hero Section --}}
+@include('pages.user.landing.visitor-modal')
 <section class="relative bg-white min-h-screen flex items-center">
     <div class="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-center lg:items-start gap-12">
 
