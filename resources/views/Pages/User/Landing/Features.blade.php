@@ -190,7 +190,7 @@
             <div class="bg-white rounded-2xl p-8 text-center hover:scale-105 transition duration-300 shadow-lg">
 
                 <h3 class="text-5xl font-extrabold text-[#F97316] mb-3">
-                    25+
+                    {{ number_format($totalPartners) }}
                 </h3>
 
                 <p class="font-semibold text-[#14B8A6]">
@@ -203,7 +203,7 @@
             <div class="bg-white rounded-2xl p-8 text-center hover:scale-105 transition duration-300 shadow-lg">
 
                 <h3 class="text-5xl font-extrabold text-[#F97316] mb-3">
-                    350+
+                    {{ number_format($totalVisitors) }}
                 </h3>
 
                 <p class="font-semibold text-[#14B8A6]">

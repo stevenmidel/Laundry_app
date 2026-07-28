@@ -65,6 +65,22 @@ class HomeController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Total Visitor
+        |--------------------------------------------------------------------------
+        */
+
+        $totalVisitors = Visitor::count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Total Partner Laundry
+        |--------------------------------------------------------------------------
+        */
+
+        $totalPartners = UnitUsaha::count();
+
+        /*
+        |--------------------------------------------------------------------------
         | Return View
         |--------------------------------------------------------------------------
         */
@@ -73,7 +89,9 @@ class HomeController extends Controller
             'pages.user.landing.index',
             compact(
                 'laundries',
-                'topVisitors'
+                'topVisitors',
+                'totalVisitors',
+                'totalPartners'
             )
         );
     }
@@ -90,6 +108,9 @@ class HomeController extends Controller
             ->orderByDesc('rating')
             ->get();
 
-        return view('pages.user.detail.DetailPartner', compact('laundries'));
+        return view(
+            'pages.user.detail.DetailPartner',
+            compact('laundries')
+        );
     }
 }

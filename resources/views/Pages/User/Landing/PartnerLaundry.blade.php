@@ -120,12 +120,12 @@
 
         {{-- ===================================================== --}}
         {{-- Pengunjung Aktif --}}
-        {{-- ===================================================== --}}
+        {{-- ===================================================== 
         <section class="bg-white py-20">
 
             <div class="max-w-7xl mx-auto px-6">
 
-                {{-- Header --}}
+                {{-- Header -
                 <div class="text-center mb-14">
 
                     <span
@@ -148,7 +148,7 @@
 
                 </div>
 
-                {{-- Daftar Pengunjung --}}
+                {{-- Daftar Pengunjung 
                 <div class="bg-white rounded-2xl shadow-lg border border-gray-200 divide-y">
 
                     @forelse($topVisitors as $visitor)
@@ -201,6 +201,8 @@
             </div>
 
         </section>
+
+        --}}
         {{-- CTA --}}
         <div class="mt-16">
 
