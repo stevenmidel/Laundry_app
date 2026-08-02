@@ -8,6 +8,7 @@ use App\Services\HaversineService;
 use App\Services\SAWService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Models\LayananLaundry;
 
 class PerhitunganMetodeController extends Controller
 {
@@ -22,10 +23,20 @@ class PerhitunganMetodeController extends Controller
         $this->sawService = $sawService;
     }
 
+    public function daftarLayanan()
+    {
+        return response()->json(
+            LayananLaundry::select('nama_layanan')
+                ->distinct()
+                ->orderBy('nama_layanan')
+                ->pluck('nama_layanan')
+        );
+    }
+
     public function calculate(Request $request)
     {
         try {
-            // ================= VALIDASI =================
+
             $validated = $request->validate([
                 'latitude'   => 'required|numeric',
                 'longitude'  => 'required|numeric',
@@ -37,8 +48,8 @@ class PerhitunganMetodeController extends Controller
                 'jenis.*'    => 'required|string',
             ]);
 
-            // ================= AMBIL DATA =================
-            $units = UnitUsaha::whereNotNull('latitude')
+            $units = UnitUsaha::with('layananLaundry')
+                ->whereNotNull('latitude')
                 ->whereNotNull('longitude')
                 ->get();
 
@@ -46,7 +57,6 @@ class PerhitunganMetodeController extends Controller
                 return response()->json([]);
             }
 
-            // Normalisasi jenis dari user
             $jenisDipilih = collect($validated['jenis'])
                 ->map(fn($j) => strtolower(trim($j)))
                 ->values();
@@ -55,21 +65,67 @@ class PerhitunganMetodeController extends Controller
 
             foreach ($units as $unit) {
 
-                // ================= FILTER JENIS LAYANAN =================
-                // Accessor sudah mengembalikan array
-                $jenisUnit = collect($unit->jenis_layanan)
-                    ->map(fn($j) => strtolower(trim($j)));
+                /*
+                |--------------------------------------------------------------------------
+                | Filter Layanan
+                |--------------------------------------------------------------------------
+                */
 
-                $jenisCocok = $jenisUnit
-                    ->intersect($jenisDipilih)
-                    ->values()
-                    ->all();
+                $layananCocok = $unit->layananLaundry
+                    ->filter(function ($layanan) use ($jenisDipilih) {
+                        return $jenisDipilih->contains(
+                            strtolower(trim($layanan->nama_layanan))
+                        );
+                    });
 
-                if (empty($jenisCocok)) {
+                if ($layananCocok->isEmpty()) {
                     continue;
                 }
 
-                // ================= HITUNG JARAK =================
+                /*
+                |--------------------------------------------------------------------------
+                | Filter Harga
+                |--------------------------------------------------------------------------
+                */
+
+                $layananCocok = $layananCocok->filter(function ($layanan) use ($validated) {
+
+                    if (
+                        !is_null($validated['harga_min']) &&
+                        $layanan->harga < $validated['harga_min']
+                    ) {
+                        return false;
+                    }
+
+                    if (
+                        !is_null($validated['harga_max']) &&
+                        $layanan->harga > $validated['harga_max']
+                    ) {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                if ($layananCocok->isEmpty()) {
+                    continue;
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Harga yang digunakan SAW
+                |--------------------------------------------------------------------------
+                | Ambil harga termurah dari layanan yang dipilih user
+                */
+
+                $hargaSAW = $layananCocok->min('harga');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Hitung Jarak
+                |--------------------------------------------------------------------------
+                */
+
                 $distance = $this->haversineService->calculate(
                     $validated['latitude'],
                     $validated['longitude'],
@@ -77,12 +133,16 @@ class PerhitunganMetodeController extends Controller
                     $unit->longitude
                 );
 
-                // ================= FILTER RADIUS =================
                 if ($distance > $validated['radius']) {
                     continue;
                 }
 
-                // ================= FILTER RATING =================
+                /*
+                |--------------------------------------------------------------------------
+                | Filter Rating
+                |--------------------------------------------------------------------------
+                */
+
                 if (
                     !is_null($validated['rating']) &&
                     ($unit->rating ?? 0) < $validated['rating']
@@ -90,33 +150,50 @@ class PerhitunganMetodeController extends Controller
                     continue;
                 }
 
-                // ================= FILTER HARGA MIN =================
-                if (
-                    !is_null($validated['harga_min']) &&
-                    $unit->harga < $validated['harga_min']
-                ) {
-                    continue;
-                }
+                /*
+                |--------------------------------------------------------------------------
+                | Data untuk SAW
+                |--------------------------------------------------------------------------
+                */
 
-                // ================= FILTER HARGA MAX =================
-                if (
-                    !is_null($validated['harga_max']) &&
-                    $unit->harga > $validated['harga_max']
-                ) {
-                    continue;
-                }
-
-                // ================= DATA UNTUK SAW =================
                 $processed[] = [
+
                     'id'            => $unit->id,
+
                     'nama_laundry'  => $unit->nama_laundry,
+
                     'alamat'        => $unit->nama_jalan,
+
                     'latitude'      => (float) $unit->latitude,
+
                     'longitude'     => (float) $unit->longitude,
+
                     'rating'        => (float) ($unit->rating ?? 0),
-                    'harga'         => (float) ($unit->harga ?? 0),
-                    'jarak'         => (float) round($distance, 2),
-                    'jenis_layanan' => $jenisCocok,
+
+                    'harga'         => (float) $hargaSAW,
+
+                    'jarak'         => round($distance, 2),
+
+                    'layanan'       => $layananCocok
+                        ->map(function ($layanan) {
+
+                            return [
+
+                                'nama'      => $layanan->nama_layanan,
+
+                                'harga'     => (float) $layanan->harga,
+
+                                'estimasi'  => $layanan->estimasi,
+
+                            ];
+                        })
+                        ->values()
+                        ->all(),
+
+                    'detail_url'    => route(
+                        'user.laundry.detail',
+                        $unit->id
+                    ),
                 ];
             }
 
@@ -124,13 +201,12 @@ class PerhitunganMetodeController extends Controller
                 return response()->json([]);
             }
 
-            // ================= HITUNG SAW =================
             $ranking = $this->sawService->calculate($processed);
 
-            // ================= RETURN TOP 5 =================
-            // Batasan Rekomendasi
             return response()->json(
-                collect($ranking)->values()->take(5)
+                collect($ranking)
+                    ->values()
+                    ->take(5)
             );
         } catch (\Throwable $e) {
 

@@ -65,33 +65,37 @@
                     <input type="hidden" name="latitude" id="latitude" class="required">
                     <input type="hidden" name="longitude" id="longitude" class="required">
 
-                    {{-- HARGA --}}
-                    <input type="number" name="harga" value="{{ old('harga') }}"
-                        class="required w-full px-4 py-3 rounded-lg border" placeholder="Harga">
-
-                    {{-- JENIS LAYANAN --}}
-                    @php
-                        $selectedLayanan = old('jenis_layanan', []);
-                        if (!is_array($selectedLayanan)) {
-                            $selectedLayanan = [];
-                        }
-                    @endphp
-
+                    {{-- DAFTAR LAYANAN --}}
                     <div>
-                        <label class="block text-sm font-semibold mb-2">
-                            Jenis Layanan (boleh lebih dari satu)
-                        </label>
 
-                        <div class="grid grid-cols-2 gap-3">
-                            @foreach (['Cuci Basah', 'Cuci Kering', 'Cuci Setrika', 'Setrika Saja', 'Dry Cleaning', 'Laundry Express'] as $layanan)
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" name="jenis_layanan[]" value="{{ $layanan }}"
-                                        class="jenis-layanan-checkbox"
-                                        {{ in_array($layanan, $selectedLayanan ?? []) ? 'checked' : '' }}>
-                                    <span>{{ $layanan }}</span>
-                                </label>
-                            @endforeach
+                        <div class="flex justify-between items-center mb-3">
+                            <label class="font-semibold text-gray-700">
+                                Daftar Layanan
+                            </label>
+
+                            <button type="button" id="btnTambahLayanan"
+                                class="bg-[#14B8A6] text-white px-4 py-2 rounded-lg">
+                                + Tambah Layanan
+                            </button>
                         </div>
+
+                        <div id="layananContainer">
+
+                            <div class="layanan-item border rounded-lg p-4 mb-4">
+
+                                <input type="text" name="nama_layanan[]"
+                                    class="required w-full border rounded-lg px-4 py-3 mb-3" placeholder="Nama Layanan">
+
+                                <input type="number" name="harga[]"
+                                    class="required w-full border rounded-lg px-4 py-3 mb-3" placeholder="Harga">
+
+                                <input type="text" name="estimasi[]" class="w-full border rounded-lg px-4 py-3"
+                                    placeholder="Estimasi (Contoh: 3 Jam / 1 Hari)">
+
+                            </div>
+
+                        </div>
+
                     </div>
 
                     {{-- JAM --}}
@@ -153,26 +157,103 @@
             document.getElementById('longitude').value = lng;
         }
 
-        // VALIDASI
-        document.getElementById('unitForm').addEventListener('submit', function(e) {
-            let valid = true;
+        const container = document.getElementById('layananContainer');
+        const btnTambah = document.getElementById('btnTambahLayanan');
 
-            document.querySelectorAll('.required').forEach(f => {
-                if (!f.value) valid = false;
-            });
+        btnTambah.addEventListener('click', function() {
 
-            if (document.querySelectorAll('.jenis-layanan-checkbox:checked').length === 0) {
-                valid = false;
+            const item = document.createElement('div');
+
+            item.className = "layanan-item border rounded-lg p-4 mb-4";
+
+            item.innerHTML = `
+        <input
+            type="text"
+            name="nama_layanan[]"
+            class="required w-full border rounded-lg px-4 py-3 mb-3"
+            placeholder="Nama Layanan">
+
+        <input
+            type="number"
+            name="harga[]"
+            class="required w-full border rounded-lg px-4 py-3 mb-3"
+            placeholder="Harga">
+
+        <input
+            type="text"
+            name="estimasi[]"
+            class="w-full border rounded-lg px-4 py-3 mb-3"
+            placeholder="Estimasi">
+
+        <button
+            type="button"
+            class="hapusLayanan bg-red-500 text-white px-4 py-2 rounded">
+            Hapus
+        </button>
+    `;
+
+            container.appendChild(item);
+
+        });
+
+        document.addEventListener('click', function(e) {
+
+            if (e.target.classList.contains('hapusLayanan')) {
+
+                e.target.closest('.layanan-item').remove();
+
             }
 
+        });
+
+        // VALIDASI
+        document.getElementById('unitForm').addEventListener('submit', function(e) {
+
+            let valid = true;
+
+            document.querySelectorAll('.required').forEach(function(field) {
+
+                if (field.value.trim() === '') {
+
+                    valid = false;
+
+                }
+
+            });
+
+            document.querySelectorAll('input[name="nama_layanan[]"]').forEach(function(field) {
+
+                if (field.value.trim() === '') {
+
+                    valid = false;
+
+                }
+
+            });
+
+            document.querySelectorAll('input[name="harga[]"]').forEach(function(field) {
+
+                if (field.value.trim() === '') {
+
+                    valid = false;
+
+                }
+
+            });
+
             if (!valid) {
+
                 e.preventDefault();
+
                 document.getElementById('clientError').classList.remove('hidden');
+
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
                 });
+
             }
+
         });
     });
 </script>

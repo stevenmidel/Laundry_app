@@ -15,7 +15,7 @@ class SuperAdminLaundryController extends Controller
     public function index()
     {
         try {
-            $units = UnitUsaha::all();
+            $units = UnitUsaha::with('layanan')->get();
 
             return view('pages.SuperAdmin.Laundry', compact('units'));
         } catch (\Exception $e) {
@@ -57,7 +57,7 @@ class SuperAdminLaundryController extends Controller
                 'rating' => 'required|numeric|min:1|max:5',
             ]);
 
-            $unit = UnitUsaha::findOrFail($id);
+            $unit = UnitUsaha::with('layanan')->findOrFail($id);
 
             $unit->rating = $request->rating;
             $unit->save();

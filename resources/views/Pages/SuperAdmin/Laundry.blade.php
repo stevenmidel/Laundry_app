@@ -60,13 +60,65 @@
                             </div>
 
                             <div>
-                                <p class="font-semibold">Harga</p>
-                                <p>Rp {{ number_format($unit->harga, 0, ',', '.') }}</p>
-                            </div>
+                                <p class="font-semibold mb-2">
+                                    Daftar Layanan
+                                </p>
 
-                            <div>
-                                <p class="font-semibold">Jenis Layanan</p>
-                                <p>{{ implode(', ', $unit->jenis_layanan) }}</p>
+                                @if ($unit->layanan->count())
+                                    <div class="overflow-hidden rounded-xl shadow-sm">
+
+                                        <table class="w-full text-sm">
+
+                                            <thead class="bg-[#14B8A6] text-white">
+
+                                                <tr>
+                                                    <th class="text-left px-4 py-2">
+                                                        Layanan
+                                                    </th>
+
+                                                    <th class="text-left px-4 py-2">
+                                                        Harga
+                                                    </th>
+
+                                                    <th class="text-left px-4 py-2">
+                                                        Estimasi
+                                                    </th>
+
+                                                </tr>
+
+                                            </thead>
+
+                                            <tbody class="bg-white">
+
+                                                @foreach ($unit->layanan as $layanan)
+                                                    <tr class="border-b last:border-b-0">
+
+                                                        <td class="px-4 py-2">
+                                                            {{ $layanan->nama_layanan }}
+                                                        </td>
+
+                                                        <td class="px-4 py-2">
+                                                            Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+                                                        </td>
+
+                                                        <td class="px-4 py-2">
+                                                            {{ $layanan->estimasi ?? '-' }}
+                                                        </td>
+
+                                                    </tr>
+                                                @endforeach
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+                                @else
+                                    <p class="italic text-gray-500">
+                                        Belum memiliki layanan.
+                                    </p>
+                                @endif
+
                             </div>
 
                             <div>

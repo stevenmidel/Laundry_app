@@ -70,29 +70,50 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="flex flex-col gap-1">
-                                <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">Harga</span>
-                                <div
-                                    class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 font-medium">
-                                    Rp {{ number_format($unit->harga, 0, ',', '.') }} / Kg
-                                </div>
-                            </div>
-                            <div class="flex flex-col gap-1">
-                                <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                    Jenis Layanan
-                                </span>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                Daftar Layanan
+                            </span>
 
-                                <div
-                                    class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 font-medium">
-                                    {{ count($unit->jenis_layanan) ? implode(', ', $unit->jenis_layanan) : '-' }}
-                                </div>
+                            <div class="bg-gray-50 rounded-lg px-4 py-3 shadow-sm">
+
+                                @forelse($unit->layanan as $layanan)
+                                    <div class="flex justify-between py-2 border-b last:border-b-0">
+
+                                        <div>
+                                            <p class="font-medium">
+                                                {{ $layanan->nama_layanan }}
+                                            </p>
+
+                                            @if ($layanan->estimasi)
+                                                <p class="text-xs text-gray-500">
+                                                    Estimasi : {{ $layanan->estimasi }}
+                                                </p>
+                                            @endif
+
+                                        </div>
+
+                                        <div class="font-semibold text-[#14B8A6]">
+
+                                            Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+
+                                        </div>
+
+                                    </div>
+
+                                @empty
+
+                                    <p class="text-gray-500 italic">
+                                        Belum ada layanan.
+                                    </p>
+                                @endforelse
+
                             </div>
                         </div>
 
                         <div class="flex flex-col gap-1">
                             <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">Jam Operasional</span>
-                            <div class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 font-medium">
+                            <div class="bg-gray-50 rounded-lg shadow-sm px-4 py-2.5 text-gray-700 font-medium">
                                 {{ $unit->jam_operasional }}
                             </div>
                         </div>

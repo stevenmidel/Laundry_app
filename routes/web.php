@@ -36,6 +36,11 @@ Route::get(
     view('pages.user.about')
 )->name('user.about');
 
+Route::get(
+    '/layanan/list',
+    [PerhitunganMetodeController::class, 'daftarLayanan']
+)->name('user.layanan.list');
+
 Route::post('/visitor/register', [VisitorController::class, 'store'])
     ->name('visitor.register');
 

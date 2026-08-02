@@ -13,7 +13,7 @@ class Ulasan extends Model
         'unit_usaha_id',
         'nama_pemberi',
         'tanggal_ulasan',
-        'komentar',
+        'ulasan',
     ];
 
     protected $casts = [

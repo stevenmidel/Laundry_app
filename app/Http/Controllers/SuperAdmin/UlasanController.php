@@ -19,17 +19,17 @@ class UlasanController extends Controller
 
         foreach ($request->reviews as $review) {
 
-            // skip jika kosong (ulasan 2 & 3 opsional)
+            // Lewati jika ulasan kosong
             if (empty($review['ulasan'])) {
                 continue;
             }
 
             Ulasan::create([
-                'user_id'        => Auth::id(),   // admin login
+                'user_id'        => Auth::id(),
                 'unit_usaha_id'  => $unitId,
                 'nama_pemberi'   => $review['nama'],
                 'tanggal_ulasan' => $review['tanggal'],
-                'komentar'       => $review['ulasan'],
+                'ulasan'         => $review['ulasan'],
             ]);
         }
 

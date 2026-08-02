@@ -41,7 +41,7 @@
             </div>
 
             {{-- Informasi Laundry --}}
-            <div class="flex flex-col h-full bg-white rounded-xl border shadow-sm p-6">
+            <div class="flex flex-col h-full bg-white rounded-2xl shadow-md p-6">
 
                 {{-- Info Atas --}}
                 <div class="space-y-5">
@@ -77,7 +77,7 @@
 
                 {{-- Jam Operasional (SELALU DI BAWAH) --}}
                 <div class="mt-auto pt-6">
-                    <div class="bg-gray-50 border rounded-xl p-4 space-y-3">
+                    <div class="bg-gray-50 rounded-2xl shadow-sm p-5 space-y-3">
                         <p class="text-sm font-semibold text-gray-600">🕒 Jam Operasional</p>
 
                         <div class="flex items-center justify-between text-sm text-gray-700">
@@ -101,6 +101,74 @@
                 </div>
 
             </div>
+        </div>
+
+        {{-- Layanan Laundry --}}
+        <div>
+            <p class="text-sm font-semibold text-gray-500 mb-3">
+
+            </p>
+
+            @if ($laundry->layanan->count())
+
+                <div class="overflow-hidden rounded-2xl shadow-sm">
+
+                    <table class="w-full text-sm">
+
+                        <thead class="bg-[#14B8A6] text-white">
+
+                            <tr>
+                                <th class="px-4 py-3 text-left">
+                                    Layanan
+                                </th>
+
+                                <th class="px-4 py-3 text-left">
+                                    Harga
+                                </th>
+
+                                <th class="px-4 py-3 text-left">
+                                    Estimasi
+                                </th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody class="bg-white">
+
+                            @foreach ($laundry->layanan as $layanan)
+                                <tr class="border-b last:border-b-0">
+
+                                    <td class="px-4 py-3">
+                                        {{ $layanan->nama_layanan }}
+                                    </td>
+
+                                    <td class="px-4 py-3 font-semibold text-[#14B8A6]">
+
+                                        Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+
+                                    </td>
+
+                                    <td class="px-4 py-3">
+
+                                        {{ $layanan->estimasi ?? '-' }}
+
+                                    </td>
+
+                                </tr>
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            @else
+                <p class="text-sm text-gray-500 italic">
+                    Belum memiliki layanan.
+                </p>
+
+            @endif
+
         </div>
 
         {{-- Maps & Ulasan --}}

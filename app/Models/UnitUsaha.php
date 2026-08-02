@@ -16,8 +16,6 @@ class UnitUsaha extends Model
         'nama_jalan',
         'latitude',
         'longitude',
-        'harga',
-        'jenis_layanan',
         'weekday_open',
         'weekday_close',
         'weekend_open',
@@ -26,23 +24,6 @@ class UnitUsaha extends Model
         'rating',
         'admin_id'
     ];
-
-    // Mutator: pastikan yang disimpan ke DB selalu string
-    public function setJenisLayananAttribute($value)
-    {
-        if (is_array($value)) {
-            $this->attributes['jenis_layanan'] = implode(', ', $value);
-        } else {
-            $this->attributes['jenis_layanan'] = $value;
-        }
-    }
-
-    // ✅ Accessor: konversi "Cuci Basah,Setrika Saja" → ["Cuci Basah", "Setrika Saja"]
-    // Cast 'array' DIHAPUS karena konflik — format DB adalah string koma, bukan JSON
-    public function getJenisLayananAttribute($value)
-    {
-        return array_map('trim', explode(',', $value));
-    }
 
     protected $casts = [
         // 'jenis_layanan' => 'array',  ← DIHAPUS, konflik dengan accessor di atas
@@ -72,5 +53,10 @@ class UnitUsaha extends Model
     public function layanan()
     {
         return $this->hasMany(LayananLaundry::class);
+    }
+
+    public function layananLaundry()
+    {
+        return $this->hasMany(LayananLaundry::class, 'unit_usaha_id');
     }
 }

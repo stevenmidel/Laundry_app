@@ -67,34 +67,55 @@
                     <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', $unit->latitude) }}">
                     <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude', $unit->longitude) }}">
 
-                    {{-- HARGA --}}
-                    <input type="number" name="harga" value="{{ old('harga', $unit->harga) }}"
-                        class="w-full px-4 py-3 border rounded-lg" placeholder="Harga">
-
-                    {{-- JENIS LAYANAN --}}
+                    {{-- LAYANAN LAUNDRY --}}
                     <div>
-                        <label class="block text-sm font-semibold mb-3">Jenis Layanan</label>
 
-                        @php
-                            if (is_array(old('jenis_layanan'))) {
-                                $selectedLayanan = old('jenis_layanan');
-                            } else {
-                                $selectedLayanan = is_array($unit->jenis_layanan)
-                                    ? $unit->jenis_layanan
-                                    : explode(', ', $unit->jenis_layanan);
-                            }
-                        @endphp
+                        <div class="flex justify-between items-center mb-4">
 
-                        <div class="grid grid-cols-2 gap-4">
-                            @foreach (['Cuci Basah', 'Cuci Kering', 'Cuci Setrika', 'Setrika Saja', 'Dry Cleaning', 'Laundry Express'] as $layanan)
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" name="jenis_layanan[]" value="{{ $layanan }}"
-                                        class="rounded border-gray-300 text-[#14B8A6] focus:ring-[#14B8A6]"
-                                        {{ in_array($layanan, $selectedLayanan ?? []) ? 'checked' : '' }}>
-                                    <span>{{ $layanan }}</span>
-                                </label>
-                            @endforeach
+                            <label class="text-sm font-semibold">
+                                Daftar Layanan
+                            </label>
+
+                            <button type="button" id="addLayanan" class="bg-[#14B8A6] text-white px-4 py-2 rounded">
+
+                                + Tambah Layanan
+
+                            </button>
+
                         </div>
+
+                        <div id="layananContainer">
+
+                            @foreach ($unit->layanan as $layanan)
+                                <div class="layanan-item border rounded-lg p-4 mb-4">
+
+                                    <div class="grid grid-cols-3 gap-3">
+
+                                        <input type="text" name="nama_layanan[]"
+                                            value="{{ old('nama_layanan.' . $loop->index, $layanan->nama_layanan) }}"
+                                            class="border rounded px-3 py-2" placeholder="Nama Layanan">
+
+                                        <input type="number" name="harga[]"
+                                            value="{{ old('harga.' . $loop->index, $layanan->harga) }}"
+                                            class="border rounded px-3 py-2" placeholder="Harga">
+
+                                        <input type="text" name="estimasi[]"
+                                            value="{{ old('estimasi.' . $loop->index, $layanan->estimasi) }}"
+                                            class="border rounded px-3 py-2" placeholder="Estimasi">
+
+                                    </div>
+
+                                    <button type="button" class="hapusLayanan mt-3 text-red-600">
+
+                                        Hapus
+
+                                    </button>
+
+                                </div>
+                            @endforeach
+
+                        </div>
+
                     </div>
 
                     {{-- JAM --}}
@@ -131,33 +152,123 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', function() {
 
-        let lat = parseFloat(latitude.value) || -5.147665;
-        let lng = parseFloat(longitude.value) || 119.432732;
+        /*
+        |--------------------------------------------------------------------------
+        | MAP LEAFLET
+        |--------------------------------------------------------------------------
+        */
+
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+
+        let lat = parseFloat(latitudeInput.value) || -5.147665;
+        let lng = parseFloat(longitudeInput.value) || 119.432732;
 
         const map = L.map('editMap').setView([lat, lng], 16);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
-            .addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
 
         const marker = L.marker([lat, lng], {
             draggable: true
         }).addTo(map);
 
-        function update(lat, lng) {
-            latitude.value = lat;
-            longitude.value = lng;
+        function updateLocation(lat, lng) {
+            latitudeInput.value = lat;
+            longitudeInput.value = lng;
         }
 
-        marker.on('dragend', e => {
-            const p = e.target.getLatLng();
-            update(p.lat, p.lng);
+        marker.on('dragend', function(e) {
+            const pos = e.target.getLatLng();
+            updateLocation(pos.lat, pos.lng);
         });
 
-        map.on('click', e => {
+        map.on('click', function(e) {
             marker.setLatLng(e.latlng);
-            update(e.latlng.lat, e.latlng.lng);
+            updateLocation(e.latlng.lat, e.latlng.lng);
+        });
+
+        // Memperbaiki map yang kadang kosong saat halaman selesai dirender
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 200);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TAMBAH LAYANAN
+        |--------------------------------------------------------------------------
+        */
+
+        const container = document.getElementById('layananContainer');
+        const btnTambah = document.getElementById('addLayanan');
+
+        btnTambah.addEventListener('click', function() {
+
+            container.insertAdjacentHTML('beforeend', `
+            <div class="layanan-item border rounded-lg p-4 mb-4">
+
+                <div class="grid grid-cols-3 gap-3">
+
+                    <input
+                        type="text"
+                        name="nama_layanan[]"
+                        class="border rounded px-3 py-2"
+                        placeholder="Nama Layanan"
+                        required>
+
+                    <input
+                        type="number"
+                        name="harga[]"
+                        class="border rounded px-3 py-2"
+                        placeholder="Harga"
+                        required>
+
+                    <input
+                        type="text"
+                        name="estimasi[]"
+                        class="border rounded px-3 py-2"
+                        placeholder="Estimasi">
+
+                </div>
+
+                <button
+                    type="button"
+                    class="hapusLayanan mt-3 text-red-600 hover:text-red-700">
+
+                    Hapus
+
+                </button>
+
+            </div>
+        `);
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | HAPUS LAYANAN
+        |--------------------------------------------------------------------------
+        */
+
+        container.addEventListener('click', function(e) {
+
+            if (e.target.classList.contains('hapusLayanan')) {
+
+                const items = container.querySelectorAll('.layanan-item');
+
+                if (items.length > 1) {
+                    e.target.closest('.layanan-item').remove();
+                } else {
+                    alert('Minimal harus memiliki satu layanan.');
+                }
+
+            }
+
         });
 
     });
