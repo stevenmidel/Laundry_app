@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\LayananLaundry;
 
 class UnitUsaha extends Model
 {
@@ -63,5 +64,13 @@ class UnitUsaha extends Model
         return
             "Senin–Jumat: {$this->weekday_open} – {$this->weekday_close}\n" .
             "Sabtu–Minggu: {$this->weekend_open} – {$this->weekend_close}";
+    }
+
+    /**
+     * Satu Unit Usaha memiliki banyak layanan
+     */
+    public function layanan()
+    {
+        return $this->hasMany(LayananLaundry::class);
     }
 }
