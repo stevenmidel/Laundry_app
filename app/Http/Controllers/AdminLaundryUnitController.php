@@ -206,26 +206,66 @@ class AdminLaundryUnitController extends Controller
 
                 ]);
 
-                // Hapus seluruh layanan lama
-                $unit->layanan()->delete();
+                /*
+|--------------------------------------------------------------------------
+| UPDATE / TAMBAH LAYANAN
+|--------------------------------------------------------------------------
+*/
 
-                // Simpan ulang layanan
+                $existingIds = [];
+
                 foreach ($validated['nama_layanan'] as $i => $nama) {
 
-                    LayananLaundry::create([
+                    $layananId = $request->layanan_id[$i] ?? null;
 
-                        'unit_usaha_id' => $unit->id,
+                    // ==========================
+                    // Jika layanan lama
+                    // ==========================
+                    if ($layananId) {
 
-                        'nama_layanan'  => $nama,
+                        $layanan = LayananLaundry::where('id', $layananId)
+                            ->where('unit_usaha_id', $unit->id)
+                            ->first();
 
-                        'harga'         => $validated['harga'][$i],
+                        if ($layanan) {
 
-                        'estimasi'      => $validated['estimasi'][$i] ?? null,
+                            $layanan->update([
+                                'nama_layanan' => $nama,
+                                'harga'        => $validated['harga'][$i],
+                                'estimasi'     => $validated['estimasi'][$i] ?? null,
+                            ]);
 
-                        'deskripsi'     => null,
+                            $existingIds[] = $layanan->id;
+                        }
+                    }
 
-                    ]);
+                    // ==========================
+                    // Jika layanan baru
+                    // ==========================
+                    else {
+
+                        $layanan = LayananLaundry::create([
+                            'unit_usaha_id' => $unit->id,
+                            'nama_layanan'  => $nama,
+                            'harga'         => $validated['harga'][$i],
+                            'estimasi'      => $validated['estimasi'][$i] ?? null,
+                            'deskripsi'     => null,
+                            'rating'        => null,
+                        ]);
+
+                        $existingIds[] = $layanan->id;
+                    }
                 }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Hapus layanan yang dihapus dari form
+                |--------------------------------------------------------------------------
+                */
+
+                LayananLaundry::where('unit_usaha_id', $unit->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->delete();
             });
 
             return redirect()

@@ -23,6 +23,75 @@ class PerhitunganMetodeController extends Controller
         $this->sawService = $sawService;
     }
 
+    public function nearest(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'latitude'  => 'required|numeric',
+                'longitude' => 'required|numeric',
+            ]);
+
+            $units = UnitUsaha::with('layananLaundry')
+                ->whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->get();
+
+            if ($units->isEmpty()) {
+                return response()->json([]);
+            }
+
+            $processed = [];
+
+            foreach ($units as $unit) {
+
+                if ($unit->layananLaundry->isEmpty()) {
+                    continue;
+                }
+
+                $distance = $this->haversineService->calculate(
+                    $validated['latitude'],
+                    $validated['longitude'],
+                    $unit->latitude,
+                    $unit->longitude
+                );
+
+                $processed[] = [
+                    'id'           => $unit->id,
+                    'nama_laundry' => $unit->nama_laundry,
+                    'alamat'       => $unit->nama_jalan,
+                    'latitude'     => (float) $unit->latitude,
+                    'longitude'    => (float) $unit->longitude,
+                    'rating'       => (float) ($unit->rating ?? 0),
+                    'jarak'        => round($distance, 2),
+                    'layanan'      => $unit->layananLaundry->map(function ($layanan) {
+                        return [
+                            'nama'     => $layanan->nama_layanan,
+                            'harga'    => (float) $layanan->harga,
+                            'estimasi' => $layanan->estimasi,
+                            'rating'   => (float) ($layanan->rating ?? 0),
+                        ];
+                    })->values()->all(),
+                    'detail_url' => route('user.laundry.detail', $unit->id),
+                ];
+            }
+
+            // urutkan murni berdasarkan jarak, bukan SAW
+            usort($processed, fn($a, $b) => $a['jarak'] <=> $b['jarak']);
+
+            return response()->json(array_slice($processed, 0, 5));
+        } catch (\Throwable $e) {
+            Log::error('ERROR REKOMENDASI TERDEKAT', [
+                'message' => $e->getMessage(),
+                'line'    => $e->getLine(),
+                'file'    => $e->getFile(),
+            ]);
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat memuat laundry terdekat'
+            ], 500);
+        }
+    }
+
     public function daftarLayanan()
     {
         return response()->json(
@@ -184,6 +253,8 @@ class PerhitunganMetodeController extends Controller
                                 'harga'     => (float) $layanan->harga,
 
                                 'estimasi'  => $layanan->estimasi,
+
+                                'rating'    => (float) ($layanan->rating ?? 0),
 
                             ];
                         })

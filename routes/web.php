@@ -36,6 +36,10 @@ Route::get(
     view('pages.user.about')
 )->name('user.about');
 
+// Route Detail Temukan untuk memuat laundry saat pertama kali diakses
+Route::get('/laundry/terdekat', [PerhitunganMetodeController::class, 'nearest'])
+    ->name('user.laundry.terdekat');
+
 Route::get(
     '/layanan/list',
     [PerhitunganMetodeController::class, 'daftarLayanan']
@@ -200,5 +204,8 @@ Route::prefix('admin')
 
             Route::put('/admin-laundry/{id}/status', [SuperAdminAuthController::class, 'updateStatus'])
                 ->name('admin-laundry.update-status');
+
+            Route::put('/layanan/{id}/rating', [SuperAdminLaundryController::class, 'updateRatingLayanan'])
+                ->name('layanan.rating');
         });
     });

@@ -192,8 +192,11 @@
                 </div>
 
                 {{-- HASIL REKOMENDASI --}}
-                <div id="recommendationResult" class="bg-white rounded-2xl shadow-lg p-10 text-center text-gray-400 italic">
-                    Silakan gunakan filter untuk mendapatkan rekomendasi laundry
+                <div id="recommendationResult" class="bg-white rounded-2xl shadow-lg p-10 text-center text-gray-400">
+                    <div
+                        class="animate-spin h-8 w-8 border-4 border-[#14B8A6] border-t-transparent rounded-full mx-auto mb-4">
+                    </div>
+                    Tunggu sebentar, kami sedang menyiapkannya untukmu...
                 </div>
 
             </div>
@@ -242,29 +245,23 @@
             /* ============================================================
              * 3. HELPER: BUAT ICON MARKER KUSTOM
              * ============================================================ */
-            /**
-             * Membuat divIcon Leaflet berbentuk lingkaran dengan emoji di tengah.
-             * @param {string} bg - warna latar belakang icon (hex).
-             * @param {string} emoji - emoji yang ditampilkan di dalam icon.
-             * @returns {L.DivIcon}
-             */
             function buatIcon(bg, emoji) {
                 return L.divIcon({
                     html: `
-                <div style="
-                    background:${bg};
-                    color:#fff;
-                    border-radius:50%;
-                    width:32px;
-                    height:32px;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    font-size:15px;
-                    border:2px solid #fff;
-                    box-shadow:0 2px 6px rgba(0,0,0,.4);
-                ">${emoji}</div>
-            `,
+            <div style="
+                background:${bg};
+                color:#fff;
+                border-radius:50%;
+                width:32px;
+                height:32px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:15px;
+                border:2px solid #fff;
+                box-shadow:0 2px 6px rgba(0,0,0,.4);
+            ">${emoji}</div>
+        `,
                     className: '',
                     iconSize: [32, 32],
                     iconAnchor: [16, 16]
@@ -274,13 +271,6 @@
             /* ============================================================
              * 4. HELPER: TOGGLE FULLSCREEN PADA MINI MAP
              * ============================================================ */
-            /**
-             * Mengubah tampilan wrapper mini map menjadi fullscreen / normal,
-             * lalu memaksa Leaflet menghitung ulang ukuran peta (invalidateSize)
-             * agar tile tidak terpotong setelah perubahan ukuran container.
-             * @param {string} id - id unik hasil rekomendasi (contoh: 'r0').
-             * @param {L.Map} map - instance Leaflet map yang terkait.
-             */
             function toggleFullscreen(id, map) {
                 const wrapper = document.getElementById('mapwrap-' + id);
                 const btn = document.getElementById('btnfs-' + id);
@@ -294,10 +284,6 @@
             /* ============================================================
              * 5. HELPER: BATASI INPUT HARGA MAKSIMAL
              * ============================================================ */
-            /**
-             * Membatasi nilai input harga agar tidak melebihi 30.000.
-             * @param {HTMLInputElement} input
-             */
             function batasiHarga(input) {
                 if (input.value > 30000) {
                     input.value = 30000;
@@ -307,11 +293,6 @@
             /* ============================================================
              * 6. HELPER: MUAT SEMUA LAUNDRY KE MARKER LAYER
              * ============================================================ */
-            /**
-             * Mengambil seluruh data laundry dari server dan menampilkannya
-             * sebagai marker di mainMap. Layer marker lama dibersihkan dahulu
-             * agar tidak terjadi duplikasi marker.
-             */
             function muatSemuaLaundry() {
                 fetch("{{ route('user.maps.laundry') }}")
                     .then(r => r.json())
@@ -330,11 +311,6 @@
             /* ============================================================
              * 7. HELPER: TAMBAH LAYANAN TERPILIH (BADGE)
              * ============================================================ */
-            /**
-             * Menambahkan nama layanan ke daftar layananDipilih, menampilkan
-             * badge-nya di UI, serta menyiapkan tombol hapus pada badge.
-             * @param {string} nama - nama layanan yang dipilih.
-             */
             function tambahLayanan(nama) {
                 layananDipilih.push(nama);
 
@@ -343,12 +319,11 @@
                     'flex items-center gap-2 bg-[#14B8A6]/10 text-[#14B8A6] px-3 py-1 rounded-full';
 
                 badge.innerHTML = `
-            ${nama}
-            <button type="button">&times;</button>
-            <input type="hidden" name="jenis[]" value="${nama}">
-        `;
+        ${nama}
+        <button type="button">&times;</button>
+        <input type="hidden" name="jenis[]" value="${nama}">
+    `;
 
-                // Hapus layanan dari state + UI saat tombol × diklik
                 badge.querySelector('button').onclick = function() {
                     layananDipilih = layananDipilih.filter(l => l !== nama);
                     badge.remove();
@@ -356,7 +331,6 @@
 
                 selectedContainer.appendChild(badge);
 
-                // Reset input & dropdown autocomplete
                 layananInput.value = '';
                 hasilAutocomplete.innerHTML = '';
                 hasilAutocomplete.classList.add('hidden');
@@ -364,12 +338,11 @@
 
             /* ============================================================
              * 8. HELPER: RESET SEMUA FILTER KE KONDISI AWAL
+             * ------------------------------------------------------------
+             * PERUBAHAN: setelah direset, hasil rekomendasi tidak lagi
+             * dikosongkan ke placeholder, tapi kembali memuat rekomendasi
+             * berdasarkan jarak terdekat (mode awal) via muatRekomendasiAwal().
              * ============================================================ */
-            /**
-             * Mengembalikan seluruh filter (radius, rating, harga, layanan)
-             * ke nilai default, mengosongkan hasil rekomendasi, memuat ulang
-             * marker semua laundry, lalu memfokuskan peta ke lokasi user.
-             */
             function resetFilter() {
                 // Reset filter radius & rating
                 radiusRange.value = 5;
@@ -389,34 +362,25 @@
                 hasilAutocomplete.classList.add('hidden');
                 selectedContainer.innerHTML = '';
 
-                // Reset hasil rekomendasi
-                resultContainer.innerHTML = `
+                // Muat ulang seluruh marker laundry
+                muatSemuaLaundry();
+
+                // Fokuskan kembali peta ke lokasi user & muat ulang rekomendasi terdekat
+                if (userLat && userLng) {
+                    mainMap.setView([userLat, userLng], 13);
+                    muatRekomendasiAwal();
+                } else {
+                    resultContainer.innerHTML = `
             <div class="text-center text-gray-400 py-10">
                 Silakan gunakan filter untuk mendapatkan rekomendasi laundry
             </div>
         `;
-
-                // Muat ulang seluruh marker laundry
-                muatSemuaLaundry();
-
-                // Fokuskan kembali peta ke lokasi user (jika tersedia)
-                if (userLat && userLng) {
-                    mainMap.setView([userLat, userLng], 13);
                 }
             }
 
             /* ============================================================
              * 9. HELPER: INISIALISASI MINI MAP + RUTE (OSRM)
              * ============================================================ */
-            /**
-             * Membuat mini map untuk satu hasil rekomendasi, menampilkan marker
-             * user & laundry, lalu menggambar rute perjalanan menggunakan OSRM.
-             * Jika request OSRM gagal, fallback ke garis lurus putus-putus.
-             * @param {string} uid - id unik hasil rekomendasi (contoh: 'r0').
-             * @param {number} laundryLat
-             * @param {number} laundryLng
-             * @param {string} nameLaundry
-             */
             function initMiniMap(uid, laundryLat, laundryLng, nameLaundry) {
                 const userPoint = L.latLng(userLat, userLng);
                 const laundryPoint = L.latLng(laundryLat, laundryLng);
@@ -442,10 +406,9 @@
                     .addTo(map)
                     .bindPopup(nameLaundry);
 
-                // Ambil rute dari OSRM (hanya untuk visual, jarak dihitung di backend)
                 fetch(
                         `https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${laundryLng},${laundryLat}?overview=full&geometries=geojson`
-                        )
+                    )
                     .then(r => r.json())
                     .then(d => {
                         const coords = d.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
@@ -458,7 +421,6 @@
                         });
                     })
                     .catch(() => {
-                        // Fallback: garis lurus putus-putus jika OSRM gagal/tidak tersedia
                         const line = L.polyline([userPoint, laundryPoint], {
                             color: '#F97316',
                             dashArray: '6,6'
@@ -477,12 +439,6 @@
             /* ============================================================
              * 10. HELPER: RENDER SATU KARTU HASIL REKOMENDASI
              * ============================================================ */
-            /**
-             * Membentuk markup HTML untuk satu item hasil rekomendasi laundry.
-             * @param {object} item - data laundry dari response API rekomendasi.
-             * @param {number} idx - index item dalam array hasil.
-             * @returns {string} markup HTML kartu.
-             */
             function renderKartuRekomendasi(item, idx) {
                 const uid = 'r' + idx;
 
@@ -493,76 +449,85 @@
                 const bintangKosong = '☆'.repeat(5 - Math.round(item.rating));
 
                 const layananHtml = item.layanan.map(l => `
-            <div class="flex justify-between items-center py-1">
-                <div>
-                    <div class="font-medium text-gray-800">${l.nama}</div>
-                    <div class="text-xs text-gray-500">${l.estimasi}</div>
-                </div>
-                <div class="font-semibold text-[#14B8A6] whitespace-nowrap">
-                    Rp ${Number(l.harga).toLocaleString('id-ID')}
-                </div>
-            </div>
-        `).join('');
+<div class="flex justify-between items-center py-2 border-b last:border-0">
+
+    <div>
+
+        <div class="font-medium text-gray-800">
+            ${l.nama}
+        </div>
+
+        <div class="text-xs text-gray-500">
+            ${l.estimasi ?? '-'}
+        </div>
+
+        <div class="text-xs text-amber-500 mt-1">
+            ⭐ ${Number(l.rating).toFixed(1)}
+        </div>
+
+    </div>
+
+    <div class="font-semibold text-[#14B8A6] whitespace-nowrap">
+        Rp ${Number(l.harga).toLocaleString('id-ID')}
+    </div>
+
+</div>
+`).join('');
 
                 return `
-            <div class="bg-white rounded-xl shadow-md p-5">
+        <div class="bg-white rounded-xl shadow-md p-5">
 
-                <div class="flex justify-between items-start">
-                    <div>
-                        <h3 class="text-lg font-bold text-gray-800">
-                            ${idx + 1}. ${item.nama_laundry}
-                        </h3>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-amber-500">${bintangPenuh}${bintangKosong}</span>
-                            <span class="text-sm text-gray-500">(${parseFloat(item.rating).toFixed(1)})</span>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-semibold text-[#14B8A6]">${item.jarak.toFixed(1)} km</div>
-                        <div class="text-xs text-gray-400">dari lokasi Anda</div>
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">
+                        ${idx + 1}. ${item.nama_laundry}
+                    </h3>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-amber-500">${bintangPenuh}${bintangKosong}</span>
+                        <span class="text-sm text-gray-500">(${parseFloat(item.rating).toFixed(1)})</span>
                     </div>
                 </div>
-
-                <div id="mapwrap-${uid}" class="map-wrapper relative mt-4 rounded-xl overflow-hidden" style="height:220px">
-                    <div id="rmap-${uid}" style="height:100%"></div>
-                    <button id="btnfs-${uid}" class="btn-fullscreen">⛶</button>
+                <div class="text-right">
+                    <div class="font-semibold text-[#14B8A6]">${item.jarak.toFixed(1)} km</div>
+                    <div class="text-xs text-gray-400">dari lokasi Anda</div>
                 </div>
-
-                <div class="mt-4 text-sm text-gray-600">
-                    <div class="flex gap-2">
-                        <span>📍</span>
-                        <span>${item.alamat}</span>
-                    </div>
-                </div>
-
-                <div class="mt-4">
-                    <h4 class="font-semibold text-gray-800 mb-2">Layanan yang sesuai filter</h4>
-                    <div class="space-y-2">${layananHtml}</div>
-                </div>
-
-                <div class="mt-5 flex gap-3">
-                    <a href="${gmaps}" target="_blank"
-                        class="flex-1 text-center bg-[#14B8A6] text-white py-2.5 rounded-lg font-medium hover:bg-[#0D9488]">
-                        Google Maps
-                    </a>
-                    <a href="${item.detail_url}" target="_blank"
-                        class="flex-1 text-center border border-[#14B8A6] text-[#14B8A6] py-2.5 rounded-lg font-medium hover:bg-[#14B8A6] hover:text-white">
-                        Lihat Detail
-                    </a>
-                </div>
-
             </div>
-        `;
+
+            <div id="mapwrap-${uid}" class="map-wrapper relative mt-4 rounded-xl overflow-hidden" style="height:220px">
+                <div id="rmap-${uid}" style="height:100%"></div>
+                <button id="btnfs-${uid}" class="btn-fullscreen">⛶</button>
+            </div>
+
+            <div class="mt-4 text-sm text-gray-600">
+                <div class="flex gap-2">
+                    <span>📍</span>
+                    <span>${item.alamat}</span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h4 class="font-semibold text-gray-800 mb-2">Layanan yang sesuai filter</h4>
+                <div class="space-y-2">${layananHtml}</div>
+            </div>
+
+            <div class="mt-5 flex gap-3">
+                <a href="${gmaps}" target="_blank"
+                    class="flex-1 text-center bg-[#14B8A6] text-white py-2.5 rounded-lg font-medium hover:bg-[#0D9488]">
+                    Google Maps
+                </a>
+                <a href="${item.detail_url}" target="_blank"
+                    class="flex-1 text-center border border-[#14B8A6] text-[#14B8A6] py-2.5 rounded-lg font-medium hover:bg-[#14B8A6] hover:text-white">
+                    Lihat Detail
+                </a>
+            </div>
+
+        </div>
+    `;
             }
 
             /* ============================================================
-             * 11. HANDLER: SUBMIT FILTER & AMBIL REKOMENDASI
+             * 11. HANDLER: SUBMIT FILTER & AMBIL REKOMENDASI (MODE SAW)
              * ============================================================ */
-            /**
-             * Mengirim filter (lokasi, radius, rating, harga, layanan) ke server,
-             * lalu me-render hasil rekomendasi beserta mini map & rute untuk
-             * masing-masing item.
-             */
             async function submitFilter() {
                 if (!userLat || !userLng) {
                     alert('Lokasi belum tersedia');
@@ -605,20 +570,18 @@
 
                     if (!data.length) {
                         resultContainer.innerHTML = `
-                    <p class="text-center text-gray-400 italic py-10">
-                        Tidak ada laundry yang sesuai dengan filter Anda.
-                    </p>
-                `;
+                <p class="text-center text-gray-400 italic py-10">
+                    Tidak ada laundry yang sesuai dengan filter Anda.
+                </p>
+            `;
                         return;
                     }
 
-                    // Render seluruh kartu hasil
                     resultContainer.innerHTML =
                         '<div class="space-y-6">' +
                         data.map((item, idx) => renderKartuRekomendasi(item, idx)).join('') +
                         '</div>';
 
-                    // Inisialisasi mini map setelah kartu benar-benar ter-render di DOM
                     requestAnimationFrame(() => {
                         data.forEach((item, idx) => {
                             initMiniMap('r' + idx, item.latitude, item.longitude, item
@@ -629,11 +592,70 @@
                 } catch (error) {
                     console.error(error);
                     resultContainer.innerHTML = `
-                <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-                    <h3 class="text-red-600 font-semibold mb-2">Terjadi kesalahan</h3>
-                    <p class="text-sm text-gray-500">Gagal mengambil data rekomendasi laundry.</p>
-                </div>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+                <h3 class="text-red-600 font-semibold mb-2">Terjadi kesalahan</h3>
+                <p class="text-sm text-gray-500">Gagal mengambil data rekomendasi laundry.</p>
+            </div>
+        `;
+                }
+            }
+
+            /* ============================================================
+             * 11B. HANDLER: MUAT REKOMENDASI AWAL (MODE JARAK TERDEKAT)
+             * ------------------------------------------------------------
+             * BARU: dipanggil sekali saat geolocation berhasil didapat,
+             * sebelum user menerapkan filter apa pun. Menampilkan loading
+             * state, lalu mengambil data dari endpoint 'user.laundry.terdekat'
+             * yang mengurutkan murni berdasarkan jarak (Haversine), TANPA SAW.
+             * ============================================================ */
+            async function muatRekomendasiAwal() {
+                resultContainer.innerHTML = `
+        <div class="text-center py-10 text-gray-400">
+            <div class="animate-spin h-8 w-8 border-4 border-[#14B8A6] border-t-transparent rounded-full mx-auto mb-4"></div>
+            Tunggu sebentar, kami sedang menyiapkannya untukmu...
+        </div>
+    `;
+
+                try {
+                    const url =
+                        `{{ route('user.laundry.terdekat') }}?latitude=${userLat}&longitude=${userLng}`;
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(await response.text());
+                    }
+
+                    const data = await response.json();
+
+                    if (!data.length) {
+                        resultContainer.innerHTML = `
+                <p class="text-center text-gray-400 italic py-10">
+                    Belum ada laundry di sekitar Anda.
+                </p>
             `;
+                        return;
+                    }
+
+                    resultContainer.innerHTML =
+                        '<div class="space-y-6">' +
+                        data.map((item, idx) => renderKartuRekomendasi(item, idx)).join('') +
+                        '</div>';
+
+                    requestAnimationFrame(() => {
+                        data.forEach((item, idx) => {
+                            initMiniMap('r' + idx, item.latitude, item.longitude, item
+                                .nama_laundry);
+                        });
+                    });
+
+                } catch (error) {
+                    console.error(error);
+                    resultContainer.innerHTML = `
+            <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+                <h3 class="text-red-600 font-semibold mb-2">Terjadi kesalahan</h3>
+                <p class="text-sm text-gray-500">Gagal memuat laundry terdekat.</p>
+            </div>
+        `;
                 }
             }
 
@@ -663,7 +685,6 @@
             /* ============================================================
              * 14. SETUP: AUTOCOMPLETE LAYANAN
              * ============================================================ */
-            // Muat daftar layanan dari server sekali di awal
             fetch("{{ route('user.layanan.list') }}")
                 .then(r => r.json())
                 .then(data => {
@@ -702,6 +723,10 @@
 
             /* ============================================================
              * 15. SETUP: GEOLOKASI USER
+             * ------------------------------------------------------------
+             * PERUBAHAN: setelah lokasi user didapat, langsung panggil
+             * muatRekomendasiAwal() supaya user langsung melihat rekomendasi
+             * berdasarkan jarak terdekat, tanpa perlu menerapkan filter dulu.
              * ============================================================ */
             navigator.geolocation.getCurrentPosition(
                 pos => {
@@ -716,6 +741,9 @@
                         .addTo(mainMap)
                         .bindPopup('<b>Lokasi Anda</b>')
                         .openPopup();
+
+                    // Muat rekomendasi awal berdasarkan jarak terdekat
+                    muatRekomendasiAwal();
                 },
                 () => alert('Izin lokasi diperlukan')
             );
@@ -727,13 +755,6 @@
 
             /* ============================================================
              * 17. SETUP: TOMBOL FILTER & RESET
-             * ------------------------------------------------------------
-             * PERBAIKAN: sebelumnya listener untuk btnReset didaftarkan
-             * di DALAM handler klik btnFilter, sehingga setiap kali tombol
-             * filter diklik, satu listener baru ditumpuk lagi ke btnReset.
-             * Akibatnya resetFilter() bisa terpanggil berkali-kali dari satu
-             * klik reset. Sekarang masing-masing listener didaftarkan tepat
-             * satu kali saja di sini.
              * ============================================================ */
             btnFilter.addEventListener('click', submitFilter);
             btnReset.addEventListener('click', resetFilter);

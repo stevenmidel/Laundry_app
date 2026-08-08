@@ -89,6 +89,8 @@
                             @foreach ($unit->layanan as $layanan)
                                 <div class="layanan-item border rounded-lg p-4 mb-4">
 
+                                    <input type="hidden" name="layanan_id[]" value="{{ $layanan->id }}">
+
                                     <div class="grid grid-cols-3 gap-3">
 
                                         <input type="text" name="nama_layanan[]"
@@ -209,42 +211,47 @@
         btnTambah.addEventListener('click', function() {
 
             container.insertAdjacentHTML('beforeend', `
-            <div class="layanan-item border rounded-lg p-4 mb-4">
+<div class="layanan-item border rounded-lg p-4 mb-4">
 
-                <div class="grid grid-cols-3 gap-3">
+    <input
+        type="hidden"
+        name="layanan_id[]"
+        value="">
 
-                    <input
-                        type="text"
-                        name="nama_layanan[]"
-                        class="border rounded px-3 py-2"
-                        placeholder="Nama Layanan"
-                        required>
+    <div class="grid grid-cols-3 gap-3">
 
-                    <input
-                        type="number"
-                        name="harga[]"
-                        class="border rounded px-3 py-2"
-                        placeholder="Harga"
-                        required>
+        <input
+            type="text"
+            name="nama_layanan[]"
+            class="border rounded px-3 py-2"
+            placeholder="Nama Layanan"
+            required>
 
-                    <input
-                        type="text"
-                        name="estimasi[]"
-                        class="border rounded px-3 py-2"
-                        placeholder="Estimasi">
+        <input
+            type="number"
+            name="harga[]"
+            class="border rounded px-3 py-2"
+            placeholder="Harga"
+            required>
 
-                </div>
+        <input
+            type="text"
+            name="estimasi[]"
+            class="border rounded px-3 py-2"
+            placeholder="Estimasi">
 
-                <button
-                    type="button"
-                    class="hapusLayanan mt-3 text-red-600 hover:text-red-700">
+    </div>
 
-                    Hapus
+    <button
+        type="button"
+        class="hapusLayanan mt-3 text-red-600 hover:text-red-700">
 
-                </button>
+        Hapus
 
-            </div>
-        `);
+    </button>
+
+</div>
+`);
 
         });
 

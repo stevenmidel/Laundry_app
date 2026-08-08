@@ -75,38 +75,108 @@
                                 Daftar Layanan
                             </span>
 
-                            <div class="bg-gray-50 rounded-lg px-4 py-3 shadow-sm">
+                            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
 
-                                @forelse($unit->layanan as $layanan)
-                                    <div class="flex justify-between py-2 border-b last:border-b-0">
+                                <table class="w-full text-sm">
 
-                                        <div>
-                                            <p class="font-medium">
-                                                {{ $layanan->nama_layanan }}
-                                            </p>
+                                    <thead class="bg-[#14B8A6] text-white">
 
-                                            @if ($layanan->estimasi)
-                                                <p class="text-xs text-gray-500">
-                                                    Estimasi : {{ $layanan->estimasi }}
-                                                </p>
-                                            @endif
+                                        <tr>
 
-                                        </div>
+                                            <th class="text-left px-4 py-3">
+                                                Layanan
+                                            </th>
 
-                                        <div class="font-semibold text-[#14B8A6]">
+                                            <th class="text-left px-4 py-3">
+                                                Harga
+                                            </th>
 
-                                            Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+                                            <th class="text-left px-4 py-3">
+                                                Estimasi
+                                            </th>
 
-                                        </div>
+                                            <th class="text-center px-4 py-3">
+                                                Rating
+                                            </th>
 
-                                    </div>
+                                            <th class="text-center px-4 py-3">
+                                                Aksi
+                                            </th>
 
-                                @empty
+                                        </tr>
 
-                                    <p class="text-gray-500 italic">
-                                        Belum ada layanan.
-                                    </p>
-                                @endforelse
+                                    </thead>
+
+                                    <tbody class="bg-white">
+
+                                        @forelse ($unit->layanan as $layanan)
+                                            <tr class="border-b last:border-0">
+
+                                                <td class="px-4 py-3 font-medium text-gray-700">
+                                                    {{ $layanan->nama_layanan }}
+                                                </td>
+
+                                                <td class="px-4 py-3">
+                                                    Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+                                                </td>
+
+                                                <td class="px-4 py-3">
+                                                    {{ $layanan->estimasi ?? '-' }}
+                                                </td>
+
+                                                <td class="px-4 py-3 text-center">
+
+                                                    @if ($layanan->rating)
+                                                        <span class="font-semibold text-amber-500">
+                                                            {{ number_format($layanan->rating, 1) }} ⭐
+                                                        </span>
+                                                    @else
+                                                        <span class="text-gray-400">
+                                                            Belum Dinilai
+                                                        </span>
+                                                    @endif
+
+                                                </td>
+
+                                                <td class="px-4 py-3 text-center">
+
+                                                    <button type="button"
+                                                        class="btn-edit-rating
+                                   bg-[#14B8A6]
+                                   hover:bg-[#0F766E]
+                                   text-white
+                                   text-xs
+                                   px-3
+                                   py-2
+                                   rounded-lg"
+                                                        data-id="{{ $layanan->id }}"
+                                                        data-nama="{{ $layanan->nama_layanan }}"
+                                                        data-rating="{{ $layanan->rating }}">
+
+                                                        Edit Rating
+
+                                                    </button>
+
+                                                </td>
+
+                                            </tr>
+
+                                        @empty
+
+                                            <tr>
+
+                                                <td colspan="5" class="text-center py-6 text-gray-400">
+
+                                                    Belum memiliki layanan.
+
+                                                </td>
+
+                                            </tr>
+                                        @endforelse
+
+                                    </tbody>
+
+                                </table>
 
                             </div>
                         </div>
@@ -250,26 +320,175 @@
         </div>
     </main>
 
+
+
+    {{-- ========================================================= --}}
+    {{-- MODAL EDIT RATING LAYANAN --}}
+    {{-- ========================================================= --}}
+    <div id="ratingModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+
+            <div class="flex justify-between items-center mb-5">
+
+                <h2 class="text-xl font-bold text-gray-800">
+                    Edit Rating Layanan
+                </h2>
+
+                <button id="closeModal" class="text-gray-400 hover:text-red-500 text-2xl">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+            <form id="ratingForm" method="POST">
+
+                @csrf
+                @method('PUT')
+
+                <input type="hidden" id="layananId">
+
+                <div class="mb-4">
+
+                    <label class="block text-sm font-semibold text-gray-600 mb-2">
+                        Nama Layanan
+                    </label>
+
+                    <input id="namaLayanan" type="text" readonly
+                        class="w-full px-4 py-2.5 rounded-lg bg-gray-100 border border-gray-200 text-gray-700">
+
+                </div>
+
+                <div class="mb-5">
+
+                    <label class="block text-sm font-semibold text-gray-600 mb-2">
+                        Rating
+                    </label>
+
+                    <input id="ratingInput" name="rating" type="number" step="0.1" min="1" max="5"
+                        required
+                        class="w-full px-4 py-2.5 rounded-lg border border-gray-200
+                           focus:ring-2 focus:ring-[#14B8A6]
+                           focus:border-transparent">
+
+                </div>
+
+                <div class="flex justify-end gap-3">
+
+                    <button type="button" id="btnBatal" class="px-5 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">
+
+                        Batal
+
+                    </button>
+
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#14B8A6] text-white hover:bg-[#0F766E]">
+
+                        Simpan Rating
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
 @endsection
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const latitude = {{ $unit->latitude }};
-        const longitude = {{ $unit->longitude }};
+    <script>
+        console.log("SCRIPT DETAIL LAUNDRY BERJALAN");
+        document.addEventListener('DOMContentLoaded', function() {
+            const latitude = {{ $unit->latitude }};
+            const longitude = {{ $unit->longitude }};
 
-        const map = L.map('detailMap', {
-            dragging: false,
-            zoomControl: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false
-        }).setView([latitude, longitude], 16);
+            const map = L.map('detailMap', {
+                dragging: false,
+                zoomControl: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false
+            }).setView([latitude, longitude], 16);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
-        }).addTo(map);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
 
-        L.marker([latitude, longitude]).addTo(map);
-    });
-</script>
+            L.marker([latitude, longitude]).addTo(map);
+        });
+
+
+        /* ===========================================================
+         * MODAL EDIT RATING LAYANAN
+         * =========================================================== */
+
+        const modal = document.getElementById('ratingModal');
+
+        const form = document.getElementById('ratingForm');
+
+        const namaInput = document.getElementById('namaLayanan');
+
+        const ratingInput = document.getElementById('ratingInput');
+
+        const closeModal = document.getElementById('closeModal');
+
+        const btnBatal = document.getElementById('btnBatal');
+
+        document.querySelectorAll('.btn-edit-rating').forEach(button => {
+
+            button.addEventListener('click', function() {
+
+                const id = this.dataset.id;
+
+                const nama = this.dataset.nama;
+
+                const rating = this.dataset.rating;
+
+                namaInput.value = nama;
+
+                ratingInput.value = rating;
+
+                /*
+                 * Route akan kita buat pada tahap berikutnya.
+                 */
+
+                const baseUrl = "{{ url('admin/layanan') }}";
+
+                form.action = `${baseUrl}/${id}/rating`;
+
+                modal.classList.remove('hidden');
+
+                modal.classList.add('flex');
+
+            });
+
+        });
+
+        function tutupModal() {
+
+            modal.classList.remove('flex');
+
+            modal.classList.add('hidden');
+
+        }
+
+        closeModal.addEventListener('click', tutupModal);
+
+        btnBatal.addEventListener('click', tutupModal);
+
+        modal.addEventListener('click', function(e) {
+
+            if (e.target === modal) {
+
+                tutupModal();
+
+            }
+
+        });
+    </script>
+@endpush

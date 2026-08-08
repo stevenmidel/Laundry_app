@@ -129,6 +129,10 @@
                                 <th class="px-4 py-3 text-left">
                                     Estimasi
                                 </th>
+
+                                <th class="px-4 py-3 text-center">
+                                    Rating
+                                </th>
                             </tr>
 
                         </thead>
@@ -143,14 +147,24 @@
                                     </td>
 
                                     <td class="px-4 py-3 font-semibold text-[#14B8A6]">
-
                                         Rp {{ number_format($layanan->harga, 0, ',', '.') }}
-
                                     </td>
 
                                     <td class="px-4 py-3">
-
                                         {{ $layanan->estimasi ?? '-' }}
+                                    </td>
+
+                                    <td class="px-4 py-3 text-center">
+
+                                        @if (!is_null($layanan->rating))
+                                            <span class="font-semibold text-amber-500">
+                                                ⭐ {{ number_format($layanan->rating, 1) }}
+                                            </span>
+                                        @else
+                                            <span class="text-gray-400 italic">
+                                                Belum Dinilai
+                                            </span>
+                                        @endif
 
                                     </td>
 

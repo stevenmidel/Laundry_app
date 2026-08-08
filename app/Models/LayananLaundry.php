@@ -17,6 +17,13 @@ class LayananLaundry extends Model
         'harga',
         'estimasi',
         'deskripsi',
+        'rating',
+    ];
+
+    // Casting 
+    protected $casts = [
+        'harga' => 'integer',
+        'rating' => 'float',
     ];
 
     /**

@@ -65,9 +65,23 @@
                                             <thead class="bg-gray-100">
 
                                                 <tr>
-                                                    <th class="text-left px-4 py-2">Layanan</th>
-                                                    <th class="text-left px-4 py-2">Harga</th>
-                                                    <th class="text-left px-4 py-2">Estimasi</th>
+
+                                                    <th class="text-left px-4 py-2">
+                                                        Layanan
+                                                    </th>
+
+                                                    <th class="text-left px-4 py-2">
+                                                        Harga
+                                                    </th>
+
+                                                    <th class="text-left px-4 py-2">
+                                                        Estimasi
+                                                    </th>
+
+                                                    <th class="text-center px-4 py-2">
+                                                        Rating
+                                                    </th>
+
                                                 </tr>
 
                                             </thead>
@@ -77,7 +91,7 @@
                                                 @foreach ($unit->layanan as $layanan)
                                                     <tr class="border-t">
 
-                                                        <td class="px-4 py-2">
+                                                        <td class="px-4 py-2 font-medium">
                                                             {{ $layanan->nama_layanan }}
                                                         </td>
 
@@ -87,6 +101,20 @@
 
                                                         <td class="px-4 py-2">
                                                             {{ $layanan->estimasi ?? '-' }}
+                                                        </td>
+
+                                                        <td class="px-4 py-2 text-center">
+
+                                                            @if (!is_null($layanan->rating))
+                                                                <span class="font-semibold text-amber-500">
+                                                                    ⭐ {{ number_format($layanan->rating, 1) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="text-gray-400 italic">
+                                                                    Belum Dinilai
+                                                                </span>
+                                                            @endif
+
                                                         </td>
 
                                                     </tr>

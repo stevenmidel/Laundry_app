@@ -72,6 +72,7 @@
                                             <thead class="bg-[#14B8A6] text-white">
 
                                                 <tr>
+
                                                     <th class="text-left px-4 py-2">
                                                         Layanan
                                                     </th>
@@ -84,6 +85,10 @@
                                                         Estimasi
                                                     </th>
 
+                                                    <th class="text-center px-4 py-2">
+                                                        Rating
+                                                    </th>
+
                                                 </tr>
 
                                             </thead>
@@ -91,7 +96,7 @@
                                             <tbody class="bg-white">
 
                                                 @foreach ($unit->layanan as $layanan)
-                                                    <tr class="border-b last:border-b-0">
+                                                    <tr class="border-b last:border-b-0 hover:bg-gray-50 transition">
 
                                                         <td class="px-4 py-2">
                                                             {{ $layanan->nama_layanan }}
@@ -103,6 +108,17 @@
 
                                                         <td class="px-4 py-2">
                                                             {{ $layanan->estimasi ?? '-' }}
+                                                        </td>
+
+                                                        <td class="px-4 py-2 text-center">
+
+                                                            <span
+                                                                class="inline-flex items-center gap-1 bg-yellow-100 text-yellow-700 px-3 py-1rounded-full font-medium">
+
+                                                                ⭐ {{ number_format($layanan->rating, 1) }}
+
+                                                            </span>
+
                                                         </td>
 
                                                     </tr>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UnitUsaha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Models\LayananLaundry;
 
 class SuperAdminLaundryController extends Controller
 {
@@ -77,5 +78,21 @@ class SuperAdminLaundryController extends Controller
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menyimpan rating');
         }
+    }
+
+    public function updateRatingLayanan(Request $request, $id)
+    {
+        $request->validate([
+            'rating' => 'required|numeric|min:1|max:5',
+        ]);
+
+        $layanan = LayananLaundry::findOrFail($id);
+
+        $layanan->rating = $request->rating;
+        $layanan->save();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Rating layanan berhasil diperbarui.');
     }
 }
