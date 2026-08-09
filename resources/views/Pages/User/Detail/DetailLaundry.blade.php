@@ -34,11 +34,14 @@
         {{-- Konten --}}
         <div class="grid md:grid-cols-2 gap-10 items-stretch">
 
+
             {{-- Gambar Laundry --}}
             <div class="h-full">
-                <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
-                    class="w-full h-full object-cover rounded-xl shadow-md" />
+                <img src="{{ $laundry->foto_laundry ? asset($laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
+                    class="w-full h-full object-cover rounded-xl shadow-md" alt="{{ $laundry->nama_laundry }}" />
             </div>
+
+
 
             {{-- Informasi Laundry --}}
             <div class="flex flex-col h-full bg-white rounded-2xl shadow-md p-6">

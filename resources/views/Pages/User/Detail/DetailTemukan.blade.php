@@ -106,15 +106,6 @@
 
                 <h2 class="text-lg font-semibold">🔍 Filter Pencarian</h2>
 
-                {{-- Radius --}}
-                <div>
-                    <label class="flex justify-between text-sm font-semibold mb-2">
-                        <span>Radius</span>
-                        <span class="text-[#14B8A6]"><span id="radiusValue">5</span> km</span>
-                    </label>
-                    <input id="radiusRange" type="range" min="1" max="15" value="5" class="w-full">
-                </div>
-
                 {{-- Rating --}}
                 <div>
                     <label class="flex justify-between text-sm font-semibold mb-2">
@@ -211,8 +202,6 @@
             /* ============================================================
              * 0. REFERENSI ELEMEN DOM
              * ============================================================ */
-            const radiusRange = document.getElementById('radiusRange');
-            const radiusValue = document.getElementById('radiusValue');
             const ratingRange = document.getElementById('ratingRange');
             const ratingValue = document.getElementById('ratingValue');
             const minHarga = document.getElementById('minHarga');
@@ -344,9 +333,7 @@
              * berdasarkan jarak terdekat (mode awal) via muatRekomendasiAwal().
              * ============================================================ */
             function resetFilter() {
-                // Reset filter radius & rating
-                radiusRange.value = 5;
-                radiusValue.textContent = 5;
+                // Reset filter rating
 
                 ratingRange.value = 4;
                 ratingValue.textContent = '4.0';
@@ -468,8 +455,8 @@
     </div>
 
     <div class="font-semibold text-[#14B8A6] whitespace-nowrap">
-        Rp ${Number(l.harga).toLocaleString('id-ID')}
-    </div>
+    Rp ${Number(l.harga).toLocaleString('id-ID')} <span class="text-xs font-normal text-gray-400">/kg</span>
+</div>
 
 </div>
 `).join('');
@@ -554,7 +541,6 @@
                         body: JSON.stringify({
                             latitude: userLat,
                             longitude: userLng,
-                            radius: radiusRange.value,
                             rating: ratingRange.value,
                             harga_min: minHarga.value || null,
                             harga_max: maxHarga.value || null,
@@ -662,12 +648,6 @@
             /* ============================================================
              * 12. SETUP: SLIDER RADIUS & RATING
              * ============================================================ */
-            if (radiusRange) {
-                radiusValue.textContent = radiusRange.value;
-                radiusRange.addEventListener('input', () => {
-                    radiusValue.textContent = radiusRange.value;
-                });
-            }
 
             if (ratingRange) {
                 ratingValue.textContent = parseFloat(ratingRange.value).toFixed(1);

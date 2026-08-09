@@ -109,7 +109,6 @@ class PerhitunganMetodeController extends Controller
             $validated = $request->validate([
                 'latitude'   => 'required|numeric',
                 'longitude'  => 'required|numeric',
-                'radius'     => 'required|numeric',
                 'rating'     => 'nullable|numeric|min:1|max:5',
                 'harga_min'  => 'nullable|numeric',
                 'harga_max'  => 'nullable|numeric',
@@ -201,10 +200,6 @@ class PerhitunganMetodeController extends Controller
                     $unit->latitude,
                     $unit->longitude
                 );
-
-                if ($distance > $validated['radius']) {
-                    continue;
-                }
 
                 /*
                 |--------------------------------------------------------------------------

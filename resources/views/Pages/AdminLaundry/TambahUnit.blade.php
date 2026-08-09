@@ -87,7 +87,7 @@
                                     class="required w-full border rounded-lg px-4 py-3 mb-3" placeholder="Nama Layanan">
 
                                 <input type="number" name="harga[]"
-                                    class="required w-full border rounded-lg px-4 py-3 mb-3" placeholder="Harga">
+                                    class="required w-full border rounded-lg px-4 py-3 mb-3" placeholder="Harga Kiloan">
 
                                 <input type="text" name="estimasi[]" class="w-full border rounded-lg px-4 py-3"
                                     placeholder="Estimasi (Contoh: 3 Jam / 1 Hari)">

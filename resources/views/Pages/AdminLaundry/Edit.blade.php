@@ -49,9 +49,10 @@
                     {{-- FOTO --}}
                     <div>
                         <input type="file" name="foto_laundry" class="w-full px-4 py-3 border rounded-lg">
+
                         @if ($unit->foto_laundry)
-                            <img src="{{ asset('storage/' . $unit->foto_laundry) }}"
-                                class="mt-3 w-full h-48 object-cover rounded-lg">
+                            <img src="{{ asset($unit->foto_laundry) }}" class="mt-3 w-full h-48 object-cover rounded-lg"
+                                alt="Foto {{ $unit->nama_laundry }}">
                         @endif
                     </div>
 

@@ -13,6 +13,10 @@ use App\Http\Controllers\SuperAdmin\SuperAdminDashboardController;
 use App\Http\Controllers\User\MapsAllUnitController;
 use App\Http\Controllers\User\PerhitunganMetodeController;
 use App\Http\Controllers\VisitorController;
+use App\Http\Controllers\SuperAdmin\PengawasLaundryController;
+use App\Http\Controllers\Pengawas\PengawasController;
+use App\Http\Controllers\Auth\PengawasAuthController;
+use App\Http\Controllers\PengawasActivityLogController;
 
 
 
@@ -103,7 +107,7 @@ Route::prefix('admin-laundry')
         /*
         | AUTHENTICATED
         */
-        Route::middleware(['auth'])->group(function () {
+        Route::middleware(['auth', 'role:admin_laundry'])->group(function () {
 
             // Logout
             Route::post('/logout', [AdminLaundryAuthController::class, 'logout'])
@@ -149,63 +153,210 @@ Route::prefix('admin-laundry')
         });
     });
 
+
 /*
 |--------------------------------------------------------------------------
 | SUPER ADMIN ROUTES
 |--------------------------------------------------------------------------
 */
+
 Route::prefix('admin')
     ->name('superadmin.')
     ->group(function () {
 
         /*
+        |--------------------------------------------------------------------------
         | AUTH (GUEST)
+        |--------------------------------------------------------------------------
         */
+
         Route::get(
             '/login',
             fn() =>
             view('pages.SuperAdmin.Login')
         )->name('login');
 
-        Route::post('/login', [SuperAdminAuthController::class, 'login'])
-            ->name('login.process');
+        Route::post(
+            '/login',
+            [SuperAdminAuthController::class, 'login']
+        )->name('login.process');
+
 
         /*
+        |--------------------------------------------------------------------------
         | AUTHENTICATED
+        |--------------------------------------------------------------------------
         */
+
         Route::middleware(['auth'])->group(function () {
 
-            Route::post('/logout', [SuperAdminAuthController::class, 'logout'])
-                ->name('logout');
+            // =====================================================
+            // LOGOUT
+            // =====================================================
 
-            Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])
-                ->name('dashboard');
+            Route::post(
+                '/logout',
+                [SuperAdminAuthController::class, 'logout']
+            )->name('logout');
 
-            Route::get('/profile', [SuperAdminAuthController::class, 'showProfile'])
-                ->name('profile');
 
-            Route::put('/profile', [SuperAdminAuthController::class, 'updateProfile'])
-                ->name('profile.update');
+            // =====================================================
+            // DASHBOARD
+            // =====================================================
 
-            Route::get('/laundry', [SuperAdminLaundryController::class, 'index'])
-                ->name('laundry');
+            Route::get(
+                '/dashboard',
+                [SuperAdminDashboardController::class, 'index']
+            )->name('dashboard');
 
-            Route::get('/laundry/{id}', [SuperAdminLaundryController::class, 'show'])
-                ->name('laundry.detail');
 
-            Route::post('/laundry/{id}/rating', [SuperAdminLaundryController::class, 'storeRating'])
-                ->name('laundry.rating');
+            // =====================================================
+            // PROFILE
+            // =====================================================
 
-            Route::post('/laundry/{id}/ulasan', [UlasanController::class, 'store'])
-                ->name('laundry.ulasan');
+            Route::get(
+                '/profile',
+                [SuperAdminAuthController::class, 'showProfile']
+            )->name('profile');
 
-            Route::get('/admin-laundry', [SuperAdminAuthController::class, 'index'])
-                ->name('admin-laundry.index');
+            Route::put(
+                '/profile',
+                [SuperAdminAuthController::class, 'updateProfile']
+            )->name('profile.update');
 
-            Route::put('/admin-laundry/{id}/status', [SuperAdminAuthController::class, 'updateStatus'])
-                ->name('admin-laundry.update-status');
 
-            Route::put('/layanan/{id}/rating', [SuperAdminLaundryController::class, 'updateRatingLayanan'])
-                ->name('layanan.rating');
+            // =====================================================
+            // LAUNDRY
+            // =====================================================
+
+            Route::get(
+                '/laundry',
+                [SuperAdminLaundryController::class, 'index']
+            )->name('laundry');
+
+            Route::get(
+                '/laundry/{id}',
+                [SuperAdminLaundryController::class, 'show']
+            )->name('laundry.detail');
+
+            Route::post(
+                '/laundry/{id}/rating',
+                [SuperAdminLaundryController::class, 'storeRating']
+            )->name('laundry.rating');
+
+            Route::post(
+                '/laundry/{id}/ulasan',
+                [UlasanController::class, 'store']
+            )->name('laundry.ulasan');
+
+
+            // =====================================================
+            // ADMIN LAUNDRY
+            // =====================================================
+
+            Route::get(
+                '/admin-laundry',
+                [SuperAdminAuthController::class, 'index']
+            )->name('admin-laundry.index');
+
+            Route::put(
+                '/admin-laundry/{id}/status',
+                [SuperAdminAuthController::class, 'updateStatus']
+            )->name('admin-laundry.update-status');
+
+            // =====================================================
+            // PENGAWAS LAUNDRY
+            // =====================================================
+
+            // Halaman daftar Pengawas Laundry
+            Route::get(
+                '/pengawas',
+                [SuperAdminAuthController::class, 'indexPengawas']
+            )->name('pengawas.index');
+
+            // Tambah Pengawas Laundry
+            Route::post(
+                '/pengawas',
+                [SuperAdminAuthController::class, 'storePengawas']
+            )->name('pengawas.store');
+
+            // Update status Pengawas Laundry
+            Route::put(
+                '/pengawas/{id}/status',
+                [SuperAdminAuthController::class, 'updatePengawasStatus']
+            )->name('pengawas.update-status');
+
+            // Tetapkan Pengawas ke Admin Laundry
+            Route::put(
+                '/admin-laundry/{id}/pengawas',
+                [SuperAdminAuthController::class, 'assignPengawas']
+            )->name('admin-laundry.assign-pengawas');
+
+            // Lepaskan Pengawas dari Admin Laundry
+            Route::delete(
+                '/admin-laundry/{id}/pengawas',
+                [SuperAdminAuthController::class, 'removePengawas']
+            )->name('admin-laundry.remove-pengawas');
+
+            // =====================================================
+            // RATING LAYANAN
+            // =====================================================
+
+            Route::put(
+                '/layanan/{id}/rating',
+                [SuperAdminLaundryController::class, 'updateRatingLayanan']
+            )->name('layanan.rating');
+        });
+    });
+
+/*
+|--------------------------------------------------------------------------
+| PENGAWAS LAUNDRY ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('pengawas')
+    ->name('pengawas.')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTH
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/login',
+            fn() => view('pages.Pengawas.Login')
+        )->name('login');
+
+        Route::post(
+            '/login',
+            [PengawasAuthController::class, 'login']
+        )->name('login.process');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTHENTICATED
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware(['auth', 'role:pengawas_laundry'])->group(function () {
+
+            Route::post(
+                '/logout',
+                [PengawasAuthController::class, 'logout']
+            )->name('logout');
+
+            Route::get(
+                '/dashboard',
+                [PengawasController::class, 'index']
+            )->name('dashboard');
+
+            Route::get(
+                '/activity-log',
+                [PengawasActivityLogController::class, 'index']
+            )->name('activity-log');
         });
     });

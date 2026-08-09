@@ -8,21 +8,26 @@ use Illuminate\Http\Request;
 class Authenticate extends Middleware
 {
     protected function redirectTo($request)
-{
-    if (! $request->expectsJson()) {
+    {
+        if (! $request->expectsJson()) {
 
-        // Admin Laundry
-        if ($request->is('admin-laundry/*')) {
-            return route('admin.laundry.login');
+            // Admin Laundry
+            if ($request->is('admin-laundry/*')) {
+                return route('admin.laundry.login');
+            }
+
+            // Super Admin
+            if ($request->is('admin/*')) {
+                return route('superadmin.login');
+            }
+
+            // Pengawas Laundry
+            if ($request->is('pengawas/*')) {
+                return route('pengawas.login');
+            }
+
+            // User biasa
+            return route('user.home');
         }
-
-        // Super Admin
-        if ($request->is('admin/*')) {
-            return route('superadmin.login');
-        }
-
-        // User biasa
-        return route('user.home');
     }
-}
 }

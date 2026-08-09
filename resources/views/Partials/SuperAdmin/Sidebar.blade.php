@@ -30,6 +30,15 @@
             Admin Laundry
         </a>
 
+        {{-- ================= PENGAWAS LAUNDRY ================= --}}
+        <a href="{{ route('superadmin.pengawas.index') }}"
+            class="flex items-center px-4 py-3 rounded-lg font-semibold
+        {{ request()->routeIs('superadmin.pengawas*')
+            ? 'bg-[#E0F2FE] text-[#14B8A6] border-l-4 border-[#14B8A6]'
+            : 'text-[#111827] hover:bg-[#E0F2FE]' }}">
+            Pengawas Laundry
+        </a>
+
         {{-- ================= LOGOUT ================= --}}
         <form action="{{ route('superadmin.logout') }}" method="POST">
             @csrf

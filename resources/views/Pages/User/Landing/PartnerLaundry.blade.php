@@ -37,7 +37,7 @@
                     {{-- Foto --}}
                     <div class="overflow-hidden">
 
-                        <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
+                        <img src="{{ $laundry->foto_laundry ? asset($laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
                             alt="{{ $laundry->nama_laundry }}"
                             class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
 
