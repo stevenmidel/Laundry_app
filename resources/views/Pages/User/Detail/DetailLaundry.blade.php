@@ -220,7 +220,7 @@
                             </div>
 
                             <p class="text-gray-600 text-sm leading-relaxed">
-                                {{ $ulasan->komentar }}
+                                {{ $ulasan->ulasan }}
                             </p>
                         </div>
                     @empty
