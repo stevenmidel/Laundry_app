@@ -33,12 +33,12 @@
                 @forelse ($laundries as $laundry)
 
                     {{-- 4 Laundry Pertama --}}
-                    <template x-if="{{ $loop->index }} < 4">
+                    <div x-show="{{ $loop->index }} < 4">
 
                         <a href="{{ route('user.laundry.detail', $laundry->id) }}"
-                            class="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition duration-300">
+                            class="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition duration-300 block">
 
-                            <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
+                            <img src="{{ $laundry->foto_laundry ? asset($laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
                                 alt="{{ $laundry->nama_laundry }}"
                                 class="w-full h-60 object-cover group-hover:scale-105 transition duration-500">
 
@@ -83,7 +83,7 @@
 
                         </a>
 
-                    </template>
+                    </div>
 
                     {{-- Laundry Selanjutnya --}}
                     <template x-if="{{ $loop->index }} >= 4">
@@ -93,7 +93,7 @@
                             <a href="{{ route('user.laundry.detail', $laundry->id) }}"
                                 class="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition duration-300 block">
 
-                                <img src="{{ $laundry->foto_laundry ? asset('storage/' . $laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
+                                <img src="{{ $laundry->foto_laundry ? asset($laundry->foto_laundry) : asset('images/TempatLaundry.jpeg') }}"
                                     alt="{{ $laundry->nama_laundry }}"
                                     class="w-full h-60 object-cover group-hover:scale-105 transition duration-500">
 
