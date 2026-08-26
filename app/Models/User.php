@@ -30,47 +30,22 @@ class User extends Authenticatable
         'status' => 'boolean',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relationship yang sudah ada
-    |--------------------------------------------------------------------------
-    */
-
-    public function admin()
-    {
-        return $this->belongsTo(User::class, 'admin_id', 'id');
-    }
-
-    public function ulasans()
-    {
-        return $this->hasMany(Ulasan::class);
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relationship Pengawas Laundry
-    |--------------------------------------------------------------------------
-    */
-
-
     /**
-     * Pengawas yang ditugaskan kepada Admin Laundry.
+     * Admin Laundry memiliki Pengawas.
      */
     public function pengawas()
     {
-        return $this->belongsTo(User::class, 'pengawas_id');
+        return $this->belongsTo(
+            User::class,
+            'pengawas_id',
+            'id'
+        );
     }
 
     /**
-     * Admin Laundry yang diawasi oleh Pengawas.
+     * Pengawas memiliki banyak Admin Laundry.
      */
-    public function adminsDiawasi()
-    {
-        return $this->hasMany(User::class, 'pengawas_id')
-            ->where('role', 'admin_laundry');
-    }
-
-    public function adminLaundryDiawasi()
+    public function adminLaundries()
     {
         return $this->hasMany(
             User::class,
@@ -79,16 +54,19 @@ class User extends Authenticatable
         )->where('role', 'admin_laundry');
     }
 
-    public function activityLogs()
+    /**
+     * User memiliki banyak ulasan.
+     */
+    public function ulasans()
     {
-        return $this->hasMany(ActivityLog::class, 'user_id');
+        return $this->hasMany(Ulasan::class);
     }
 
     /**
-     * Admin Laundry yang berada di bawah pengawasan Pengawas.
+     * Activity log user.
      */
-    public function adminLaundries()
+    public function activityLogs()
     {
-        return $this->hasMany(User::class, 'pengawas_id', 'id');
+        return $this->hasMany(ActivityLog::class, 'user_id');
     }
 }

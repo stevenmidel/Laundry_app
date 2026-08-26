@@ -7,6 +7,8 @@
 
     <title>@yield('title', 'Sistem Laundry')</title>
 
+
+
     {{-- ===================== VITE ===================== --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

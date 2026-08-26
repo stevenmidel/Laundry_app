@@ -188,7 +188,7 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::middleware(['auth'])->group(function () {
+        Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
             // =====================================================
             // LOGOUT
