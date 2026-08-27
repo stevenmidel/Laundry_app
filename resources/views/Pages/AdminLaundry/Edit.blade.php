@@ -60,13 +60,41 @@
                     <input type="text" name="nama_jalan" value="{{ old('nama_jalan', $unit->nama_jalan) }}"
                         class="w-full px-4 py-3 border rounded-lg" placeholder="Nama Jalan">
 
-                    {{-- MAP --}}
-                    <div class="w-full h-[350px] rounded-xl overflow-hidden shadow-md">
-                        <div id="editMap" class="w-full h-full"></div>
-                    </div>
+                    {{-- LOKASI --}}
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-3">Lokasi</label>
 
-                    <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', $unit->latitude) }}">
-                    <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude', $unit->longitude) }}">
+                        {{-- PILIHAN MODE --}}
+                        <div class="flex gap-6 mb-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="lokasi_mode" id="modePeta" value="peta" checked>
+                                <span>Pilih di Peta</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="lokasi_mode" id="modeManual" value="manual">
+                                <span>Input Manual</span>
+                            </label>
+                        </div>
+
+                        {{-- MODE PETA --}}
+                        <div id="mapWrapper" class="w-full h-[350px] rounded-xl overflow-hidden shadow-md mb-3">
+                            <div id="editMap" class="w-full h-full"></div>
+                        </div>
+
+                        {{-- MODE MANUAL --}}
+                        <div id="manualWrapper" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                            <input type="number" step="any" id="latitudeManual"
+                                value="{{ old('latitude', $unit->latitude) }}" class="w-full px-4 py-3 rounded-lg border"
+                                placeholder="Latitude (Contoh: -5.1195369)">
+                            <input type="number" step="any" id="longitudeManual"
+                                value="{{ old('longitude', $unit->longitude) }}" class="w-full px-4 py-3 rounded-lg border"
+                                placeholder="Longitude (Contoh: 119.5033523)">
+                        </div>
+
+                        <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', $unit->latitude) }}">
+                        <input type="hidden" id="longitude" name="longitude"
+                            value="{{ old('longitude', $unit->longitude) }}">
+                    </div>
 
                     {{-- LAYANAN LAUNDRY --}}
                     <div>
@@ -125,12 +153,12 @@
                     <div class="grid grid-cols-2 gap-4">
                         <input type="time" name="weekday_open" value="{{ old('weekday_open', $unit->weekday_open) }}"
                             class="px-4 py-3 border rounded-lg">
-                        <input type="time" name="weekday_close" value="{{ old('weekday_close', $unit->weekday_close) }}"
-                            class="px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekday_close"
+                            value="{{ old('weekday_close', $unit->weekday_close) }}" class="px-4 py-3 border rounded-lg">
                         <input type="time" name="weekend_open" value="{{ old('weekend_open', $unit->weekend_open) }}"
                             class="px-4 py-3 border rounded-lg">
-                        <input type="time" name="weekend_close" value="{{ old('weekend_close', $unit->weekend_close) }}"
-                            class="px-4 py-3 border rounded-lg">
+                        <input type="time" name="weekend_close"
+                            value="{{ old('weekend_close', $unit->weekend_close) }}" class="px-4 py-3 border rounded-lg">
                     </div>
 
                     {{-- KETERANGAN --}}
@@ -198,6 +226,86 @@
         setTimeout(function() {
             map.invalidateSize();
         }, 200);
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOGGLE MODE LOKASI (PETA / MANUAL)
+        |--------------------------------------------------------------------------
+        */
+
+        const modePeta = document.getElementById('modePeta');
+        const modeManual = document.getElementById('modeManual');
+        const mapWrapper = document.getElementById('mapWrapper');
+        const manualWrapper = document.getElementById('manualWrapper');
+        const latitudeManual = document.getElementById('latitudeManual');
+        const longitudeManual = document.getElementById('longitudeManual');
+
+        function setMode(mode) {
+            if (mode === 'peta') {
+                mapWrapper.classList.remove('hidden');
+                manualWrapper.classList.add('hidden');
+
+                // kosongkan input manual agar tidak dianggap terisi
+                latitudeManual.value = '';
+                longitudeManual.value = '';
+
+                // kembalikan lat/lng dari posisi marker saat ini
+                const pos = marker.getLatLng();
+                updateLocation(pos.lat, pos.lng);
+
+                map.invalidateSize();
+            } else {
+                mapWrapper.classList.add('hidden');
+                manualWrapper.classList.remove('hidden');
+
+                latitudeInput.value = '';
+                longitudeInput.value = '';
+            }
+        }
+
+        modePeta.addEventListener('change', () => setMode('peta'));
+        modeManual.addEventListener('change', () => setMode('manual'));
+
+        [latitudeManual, longitudeManual].forEach(input => {
+            input.addEventListener('input', () => {
+                latitudeInput.value = latitudeManual.value;
+                longitudeInput.value = longitudeManual.value;
+            });
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| VALIDASI LOKASI SEBELUM SUBMIT
+|--------------------------------------------------------------------------
+*/
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+
+            let valid = true;
+
+            if (modeManual.checked) {
+                const la = parseFloat(latitudeManual.value);
+                const lo = parseFloat(longitudeManual.value);
+
+                if (isNaN(la) || isNaN(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) {
+                    valid = false;
+                }
+            } else {
+                if (latitudeInput.value.trim() === '' || longitudeInput.value.trim() === '') {
+                    valid = false;
+                }
+            }
+
+            if (!valid) {
+                e.preventDefault();
+                alert('Mohon pilih lokasi di peta atau isi latitude & longitude manual dengan benar.');
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+
+        });
 
 
         /*

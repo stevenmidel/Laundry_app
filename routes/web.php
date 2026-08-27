@@ -17,7 +17,8 @@ use App\Http\Controllers\SuperAdmin\PengawasLaundryController;
 use App\Http\Controllers\Pengawas\PengawasController;
 use App\Http\Controllers\Auth\PengawasAuthController;
 use App\Http\Controllers\PengawasActivityLogController;
-
+use App\Http\Controllers\Auth\UnifiedAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 
 
 /*
@@ -74,6 +75,25 @@ Route::post(
     [PerhitunganMetodeController::class, 'calculate']
 )->name('user.temukan.rekomendasi');
 
+
+/*
+|--------------------------------------------------------------------------
+| UNIFIED LOGIN ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/login', [UnifiedAuthController::class, 'showLogin'])
+    ->middleware('guest')
+    ->name('login');
+
+Route::post('/login', [UnifiedAuthController::class, 'login'])
+    ->middleware('guest')
+    ->name('login.process');
+
+Route::post('/logout', [UnifiedAuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN LAUNDRY ROUTES
@@ -86,20 +106,16 @@ Route::prefix('admin-laundry')
         /*
         | AUTH (GUEST)
         */
-        Route::get(
-            '/login',
-            fn() =>
-            view('pages.AdminLaundry.LoginAdmin')
-        )->name('login');
-
-        Route::post('/login', [AdminLaundryAuthController::class, 'login'])
-            ->name('login.process');
+        Route::get('/login', fn() => redirect()->route('login'))
+            ->name('login');
 
         Route::get(
             '/register',
             fn() =>
             view('pages.AdminLaundry.RegisterAdmin')
         )->name('register');
+
+
 
         Route::post('/register', [AdminLaundryAuthController::class, 'register'])
             ->name('register.process');
@@ -109,9 +125,11 @@ Route::prefix('admin-laundry')
         */
         Route::middleware(['auth', 'role:admin_laundry'])->group(function () {
 
+
             // Logout
-            Route::post('/logout', [AdminLaundryAuthController::class, 'logout'])
+            Route::post('/logout', [UnifiedAuthController::class, 'logout'])
                 ->name('logout');
+
 
             // Dashboard
             Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -170,16 +188,8 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/login',
-            fn() =>
-            view('pages.SuperAdmin.Login')
-        )->name('login');
-
-        Route::post(
-            '/login',
-            [SuperAdminAuthController::class, 'login']
-        )->name('login.process');
+        Route::get('/login', fn() => redirect()->route('login'))
+            ->name('login');
 
 
         /*
@@ -268,6 +278,8 @@ Route::prefix('admin')
             // PENGAWAS LAUNDRY
             // =====================================================
 
+
+
             // Halaman daftar Pengawas Laundry
             Route::get(
                 '/pengawas',
@@ -325,15 +337,8 @@ Route::prefix('pengawas')
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/login',
-            fn() => view('pages.Pengawas.Login')
-        )->name('login');
-
-        Route::post(
-            '/login',
-            [PengawasAuthController::class, 'login']
-        )->name('login.process');
+        Route::get('/login', fn() => redirect()->route('login'))
+            ->name('login');
 
 
         /*
@@ -344,10 +349,8 @@ Route::prefix('pengawas')
 
         Route::middleware(['auth', 'role:pengawas_laundry'])->group(function () {
 
-            Route::post(
-                '/logout',
-                [PengawasAuthController::class, 'logout']
-            )->name('logout');
+            Route::post('/logout', [UnifiedAuthController::class, 'logout'])
+                ->name('logout');
 
             Route::get(
                 '/dashboard',
@@ -360,3 +363,38 @@ Route::prefix('pengawas')
             )->name('activity-log');
         });
     });
+
+
+// =====================================================
+// LUPA PASSWORD
+// =====================================================
+
+Route::get(
+    '/lupa-password',
+    [PasswordResetController::class, 'showRequestForm']
+)->name('password.request');
+
+Route::post(
+    '/lupa-password',
+    [PasswordResetController::class, 'sendOtp']
+)->name('password.email');
+
+Route::get(
+    '/verifikasi-password',
+    [PasswordResetController::class, 'showVerifyForm']
+)->name('password.verify');
+
+Route::post(
+    '/verifikasi-password',
+    [PasswordResetController::class, 'verifyOtp']
+)->name('password.verify.process');
+
+Route::get(
+    '/reset-password',
+    [PasswordResetController::class, 'showResetForm']
+)->name('password.reset');
+
+Route::post(
+    '/reset-password',
+    [PasswordResetController::class, 'resetPassword']
+)->name('password.update');
